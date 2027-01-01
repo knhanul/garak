@@ -94,6 +94,8 @@ export async function applyLabel(json: unknown) {
 const addFile = (no: string, kind: string, f: { path: string; sha256: string; size: number }, mime: string, off: number | null = null) =>
   q(`insert into audio_files(audio_no,kind,path,sha256,size,mime,offset_ms) values($1,$2,$3,$4,$5,$6,$7) on conflict(audio_no,kind) do update set path=$3,sha256=$4,size=$5,mime=$6,offset_ms=$7,created_at=now()`, [no, kind, f.path, f.sha256, f.size, mime, off]);
 
+const enqueue = (no: string) => q(`insert into jobs(kind,key) select 'derive',a.audio_no||':'||left(f.sha256,12) from audio a join audio_files f on f.audio_no=a.audio_no and f.kind='original' join rights r on r.id=a.right_id where a.audio_no=$1 and r.allow_process on conflict(kind,key) do nothing`, [no]);
+
 export async function storeOriginal(audioNo: string, wav: Buffer, label?: Buffer, expected?: string) {
   const a = await one('select original_sha256 from audio where audio_no=$1', [audioNo]);
   if (!a) throw new Error(`목록에 없는 음원입니다: ${audioNo}`);
@@ -107,7 +109,7 @@ export async function storeOriginal(audioNo: string, wav: Buffer, label?: Buffer
   }
   if (label) await addFile(audioNo, 'label', await putAtomic(`original/json/${audioNo}.json`, label), 'application/json');
   // 가공이 허용된 자료만 변환한다. 나중에 허용하면 관리 화면이 대기열에 넣는다.
-  await q(`insert into jobs(kind,key) select 'derive',$1 from audio a join rights r on r.id=a.right_id where a.audio_no=$2 and r.allow_process on conflict(kind,key) do nothing`, [`${audioNo}:${h.slice(0, 12)}`, audioNo]);
+  await enqueue(audioNo);
   return !same;
 }
 
@@ -128,8 +130,8 @@ export async function ingestPackage(src: Source, opt: PackageOptions = {}) {
       const lb = await readEntry(src, map.get(`${no}.json`)!, 5 << 20); await applyLabel(JSON.parse(lb.toString('utf8'))); res.labeled++;
       const w = map.get(`${no}.wav`);
       if (!opt.labelsOnly && w && !have.has(no) && await storeOriginal(no, await readEntry(src, w), lb, expected.get(no))) res.stored++;
-      // 원본만 저장되고 라벨 사본이 빠진 채 끊겼으면 사본만 채운다.
-      else if (!opt.labelsOnly && have.has(no) && !labelHave.has(no)) { await assertSpace(lb.length); await addFile(no, 'label', await putAtomic(`original/json/${no}.json`, lb), 'application/json'); }
+      // 원본만 저장된 채 끊겼으면 빠진 라벨 사본과 변환 대기열을 채운다.
+      else if (!opt.labelsOnly && have.has(no) && !labelHave.has(no)) { await assertSpace(lb.length); await addFile(no, 'label', await putAtomic(`original/json/${no}.json`, lb), 'application/json'); await enqueue(no); }
       opt.onProgress?.(res.labeled);
     } catch (e) { res.failed.push({ no, error: (e as Error).message }); }
   };

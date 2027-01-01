@@ -28,11 +28,12 @@ describe('수집', () => {
     await importList(path.join(dir, 'list.csv')); const r = await ingestFolder(dir, '시험'); expect(r.stored).toBe(0); expect(r.failed).toEqual([]); expect(await count()).toEqual(before);
     expect((await getClips([seg(1)]))[0]).toMatchObject({ title: '고친 이름', start: 2.6, end: 3.2 }); expect((await fs.readFile(nasPath(`original/audio/${no(1)}.wav`))).length).toBe(hash);
   });
-  it('라벨 사본만 빠졌으면 묶음을 다시 넣을 때 사본만 채운다', async () => {
+  it('원본만 저장된 채 끊겼으면 라벨 사본과 변환 대기열을 채운다', async () => {
     const z = path.join(process.env.TEST_DIR!, 'p.zip'); execFileSync('python3', ['-I', '-c', 'import sys,zipfile,glob,os\nz=zipfile.ZipFile(sys.argv[1],"w")\nfor f in glob.glob(sys.argv[2]+"/*"): z.write(f,os.path.basename(f))\nz.writestr("manifest.csv","assetNo,sha256\\n")', z, dir]);
-    await q(`delete from audio_files where kind='label' and audio_no=$1`, [no(1)]); await fs.rm(nasPath(`original/json/${no(1)}.json`));
+    await q(`delete from audio_files where kind='label' and audio_no=$1`, [no(1)]); await q(`delete from jobs where key like $1`, [`${no(1)}:%`]); await fs.rm(nasPath(`original/json/${no(1)}.json`));
     const src = await fileSource(z), r = await ingestPackage(src, { only: n => n === no(1) }); await src.close?.();
-    expect(r).toMatchObject({ stored: 0, labeled: 1, failed: [] }); expect(JSON.parse(await fs.readFile(nasPath(`original/json/${no(1)}.json`), 'utf8')).audioNo).toBe(no(1)); expect(await one(`select 1 as ok from audio_files where kind='label' and audio_no=$1`, [no(1)])).toEqual({ ok: 1 });
+    expect(r).toMatchObject({ stored: 0, labeled: 1, failed: [] }); expect(JSON.parse(await fs.readFile(nasPath(`original/json/${no(1)}.json`), 'utf8')).audioNo).toBe(no(1)); expect(await one(`select 1 as ok from audio_files where kind='label' and audio_no=$1`, [no(1)])).toEqual({ ok: 1 }); expect((await q(`select state from jobs where kind='derive' and key like $1`, [`${no(1)}:%`])).map(j => j.state)).toEqual(['queued']);
+    await runJobs(1);
   });
   it('해시가 다른 원본, WAV가 아닌 파일은 그것만 거부한다', async () => { const d = path.join(process.env.TEST_DIR!, 'bad'); await fs.mkdir(d, { recursive: true }); await fs.writeFile(path.join(d, `${no(1)}.wav`), wav(tone(1, () => 0))); await fs.writeFile(path.join(d, `${no(2)}.wav`), 'not a wav'); const r = await ingestFolder(d, '시험'); expect(r.failed.map(f => f.error).sort()).toEqual(['WAV 파일이 아닙니다', '원본 해시가 목록과 다릅니다']); });
   it('음원 길이를 넘는 구간은 검토 대기로 둔다', async () => { const d = path.join(process.env.TEST_DIR!, 'seg'); const s = { ...SPECS[0], n: 6, segs: [['chu', 5, 9]] as [keyof { chu: 1 }, number, number][] }; await fs.mkdir(d, { recursive: true }); const { label } = await import('../helpers/fixture.ts'); await fs.writeFile(path.join(d, `${no(6)}.json`), JSON.stringify(label(s))); await ingestFolder(d, '시험'); expect((await one('select state from segments where segment_id=$1', [seg(6)])).state).toBe('review'); expect(await getClips([seg(6)])).toEqual([]); });
