@@ -1,0 +1,5 @@
+'use client';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+const N = [['/admin', '상태'], ['/admin/sounds', '음원'], ['/admin/pairs', '비교'], ['/admin/playlists', '재생목록'], ['/admin/stories', '글'], ['/admin/import', '반입']];
+export function AdminNav() { const p = usePathname(); return <nav aria-label="관리 메뉴">{N.map(([h, n]) => <Link key={h} href={h} aria-current={(h === '/admin' ? p === h : p.startsWith(h)) ? 'page' : undefined}>{n}</Link>)}</nav>; }

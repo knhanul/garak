@@ -1,0 +1,3 @@
+import { Upload } from '@/components/admin/Upload.tsx';
+import { requireAdmin } from '@/lib/auth.ts';
+export default async function Page() { await requireAdmin(); return <><h1>자료 반입</h1><div className="adm-two"><section><Upload /></section><section><h2>올릴 수 있는 파일</h2><ul className="adm-rows"><li><div><b>manifest.csv</b><span>음원 번호, 제목, 이용조건, 원본 해시</span></div></li><li><div><b>json.zip</b><span>구간과 설명이 든 라벨 묶음</span></div></li><li><div><b>AUD-0000-000000.wav</b><span>목록에 있는 음원 번호와 이름이 같아야 합니다</span></div></li><li><div><b>AUD-0000-000000.json</b><span>라벨을 따로 올릴 때</span></div></li></ul><p className="hint">해시, 길이, 번호가 맞지 않으면 그 음원만 빼고 이유를 남깁니다. 이용조건을 확인하기 전에는 공개하지 않습니다. 수천 건은 서버에서 명령으로 반입하는 편이 빠릅니다.</p></section></div></>; }

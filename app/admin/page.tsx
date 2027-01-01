@@ -1,0 +1,22 @@
+import fs from 'node:fs/promises';
+import Link from 'next/link';
+import { Act } from '@/components/admin/Act.tsx';
+import { requireAdmin } from '@/lib/auth.ts';
+import { dashboard } from '@/lib/admin.ts';
+import { env } from '@/lib/env.ts';
+import { retryJob } from './actions.ts';
+const when = (d: Date | null) => d ? new Date(d).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short' }) : '아직 없음', gb = (n: number) => `${(n / 1024 ** 3).toFixed(1)}GB`;
+async function nas() { const t = Date.now(); try { const s = await Promise.race([fs.statfs(env.nasRoot), new Promise<never>((_, no) => setTimeout(() => no(new Error('응답 시간 초과')), env.nasTimeoutMs))]); return { ok: true, ms: Date.now() - t, free: s.bavail * s.bsize }; } catch (e) { return { ok: false, error: (e as Error).message.split(':')[0] }; } }
+async function cache() { let size = 0, n = 0; for (const f of await fs.readdir(env.cacheRoot).catch(() => [])) { const s = await fs.stat(`${env.cacheRoot}/${f}`).catch(() => null); if (s) { size += s.size; n++; } } return { size, n }; }
+const SRC: Record<string, string> = { 'gugak-list': '국립국악원 전체 목록', 'gugak-api': '국립국악원 음원 API' };
+export default async function Page() {
+  await requireAdmin(); const [d, n, c] = await Promise.all([dashboard(), nas(), cache()]), wait = (d.jobs.queued ?? 0) + (d.jobs.running ?? 0);
+  const links: [string, boolean, string][] = [['국립국악원 음원 API', !!env.gugakApiKey, '없어도 공개 파일 목록으로 반입합니다'], ['YouTube 정보 확인', !!env.youtubeApiKey, '목록을 직접 열어 확인한 뒤 적습니다'], ['YouTube 관리 채널', !!env.youtubeOAuth, '목록 순서를 YouTube에 반영할 수 없습니다'], ['누니 ID', !!env.oidcClientId, '이용 기록은 기기에만 저장됩니다']];
+  return <><h1>지금 상태</h1>
+    <section className="adm-sum" data-ok={n.ok && !d.failing.length}><p>{n.ok ? 'NAS에 연결돼 있습니다.' : `NAS에 연결하지 못했습니다. ${n.error}.`} {wait ? `${wait}건을 변환하고 있습니다.` : '기다리는 작업이 없습니다.'} {d.failing.length ? `${d.failing.length}건을 살펴봐야 합니다.` : ''}</p></section>
+    <dl className="adm-facts"><div><dt>전체 목록</dt><dd className="num">{Number(d.audio.total).toLocaleString()}</dd></div><div><dt>들을 수 있음</dt><dd className="num">{Number(d.audio.ready).toLocaleString()}</dd></div><div><dt>공개</dt><dd className="num">{Number(d.audio.published).toLocaleString()}</dd></div><div><dt>회수</dt><dd className="num">{d.audio.withdrawn}</dd></div><div><dt>검토할 구간</dt><dd className="num"><Link href="/admin/sounds?state=review">{d.segments.review}</Link></dd></div><div><dt>NAS 남은 용량</dt><dd className="num">{n.ok ? gb(n.free!) : '모름'}</dd></div><div><dt>VPS 캐시</dt><dd className="num">{gb(c.size)} / {gb(env.cacheMaxBytes)}</dd></div></dl>
+    <div className="adm-two"><section><h2>손볼 것</h2>{d.failing.length + d.lists.length === 0 ? <p>지금은 없습니다.</p> : <ul className="adm-rows">{d.failing.map(j => <li key={j.id}><div><b>{j.kind === 'import' ? '반입' : '변환'} {j.key.split(':')[0]}</b><span>{j.error}. {j.attempts}번 시도, {j.state === 'quarantined' ? '따로 빼 둠' : `${when(j.next_at)}에 다시 시도`}</span></div><Act run={retryJob.bind(null, j.id)}>다시 시도</Act></li>)}{d.lists.map(l => <li key={l.slug}><div><b>{l.title}</b><span>{l.last_error ?? (l.checked_at ? '곧 30일이 지나 곡 정보가 사라집니다' : '아직 확인하지 않음')}</span></div><Link className="btn btn-line" href={`/admin/playlists/${l.slug}`}>열기</Link></li>)}</ul>}</section>
+      <section><h2>연결</h2><ul className="adm-rows">{links.map(([k, on, why]) => <li key={k}><div><b>{k}</b><span>{on ? '설정함' : `설정하지 않음. ${why}`}</span></div><i className="dot" data-on={on} /></li>)}{d.api.map(a => <li key={a.source}><div><b>{SRC[a.source] ?? a.source}</b><span>{a.last_total ? `${Number(a.last_total).toLocaleString()}건, ` : ''}{when(a.updated_at)}</span></div></li>)}</ul></section></div>
+    <section><h2>최근 기록</h2><ul className="adm-log">{d.log.map((l, i) => <li key={i}><time>{when(l.at)}</time><span>{l.actor}</span><b>{LOG[l.action] ?? l.action}</b><span>{l.target}</span></li>)}</ul></section></>;
+}
+const LOG: Record<string, string> = { 'publish-verified': '확인된 음원 일괄 공개', publish: '공개', withdraw: '회수', rights: '이용조건 기록', 'audio-edit': '음원 정보 수정', 'segment-edit': '구간 조정', 'job-retry': '다시 시도', import: '반입', pair: '비교 저장', 'playlist-add': '목록 등록', 'playlist-edit': '목록 수정', 'playlist-published': '목록 공개', 'playlist-withdrawn': '목록 내림', 'playlist-confirm': '목록 직접 확인', 'playlist-refresh': '목록 정보 갱신', 'sync-plan': '동기화 계획', 'sync-approve': '동기화 승인', 'sync-resume': '동기화 이어 하기', 'sync-cancel': '동기화 취소', 'story-new': '새 글', 'story-keep': '판 남김', 'story-publish': '글 발행', 'story-withdraw': '글 내림', 'story-restore': '이전 판 복원' };

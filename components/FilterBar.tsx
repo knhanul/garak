@@ -1,0 +1,19 @@
+'use client';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useState, useTransition } from 'react';
+import { Icon } from './Icon.tsx';
+import { Sheet } from './Sheet.tsx';
+export interface Group { key: string; label: string; options: { value: string; label: string; n?: number }[] }
+/** 고른 값은 모두 주소에 남는다. 공유한 주소와 뒤로 가기에서 같은 목록이 열린다. */
+export function FilterBar({ groups, total, unit }: { groups: Group[]; total: number; unit: string }) {
+  const sp = useSearchParams(), path = usePathname(), router = useRouter(), [open, setOpen] = useState(false), [busy, go] = useTransition();
+  const set = (k: string, v: string | null) => { const n = new URLSearchParams(sp); if (v === null || n.get(k) === v) n.delete(k); else n.set(k, v); n.delete('page'); go(() => router.push(`${path}${n.size ? `?${n}` : ''}`, { scroll: false })); };
+  const on = groups.flatMap(g => { const v = sp.get(g.key); const o = v && g.options.find(x => x.value === v); return o ? [{ k: g.key, l: o.label }] : []; });
+  const body = (id: string) => groups.map(g => <fieldset key={g.key} className="fgroup"><legend>{g.label}</legend><div className="chips">{g.options.map(o => <button type="button" key={o.value} id={`${id}-${g.key}-${o.value}`} aria-pressed={sp.get(g.key) === o.value} onClick={() => set(g.key, o.value)}>{o.label}{o.n !== undefined && <span className="num"> {o.n}</span>}</button>)}</div></fieldset>);
+  return <div className="filters" aria-busy={busy}>
+    <div className="filters-wide">{body('w')}</div>
+    <div className="filters-bar"><button type="button" className="btn btn-line filters-open" onClick={() => setOpen(true)} aria-haspopup="dialog"><Icon name="filter" />고르기{on.length > 0 && <span className="num"> {on.length}</span>}</button>
+      <div className="chips">{on.map(x => <button type="button" key={x.k} aria-pressed="true" onClick={() => set(x.k, null)}>{x.l}<Icon name="close" size={16} /><span className="sr">빼기</span></button>)}</div><p role="status" className="num">{total.toLocaleString('ko-KR')}{unit}</p></div>
+    <Sheet open={open} onClose={() => setOpen(false)} title="어떤 걸 찾으세요?">{body('s')}<button type="button" className="btn btn-main sheet-go" onClick={() => setOpen(false)}>{total.toLocaleString('ko-KR')}{unit} 보기</button></Sheet>
+  </div>;
+}

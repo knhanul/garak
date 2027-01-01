@@ -1,0 +1,11 @@
+[
+  { "source": "gugak-open", "package": "gugak_audio_string_haegeum.zip", "title": "국립국악원 AI국악음원 연주 현악기(해금)", "dataset": "https://www.data.go.kr/data/15179578/fileData.do",
+    "file": "https://files.gugak.go.kr/gugak-open/packages/audio/gugak_audio_string_haegeum.zip", "instrument": "haegeum", "years": "2014-2024",
+    "license": "KOGL1", "licenseName": "공공누리 제1유형(출처표시)", "checkedAt": "2027-01-01", "evidence": "공공데이터포털 이용허락범위와 국립국악원 내려받기 안내에서 제1유형 확인. 묶음 README의 출처표시는 국립국악원." },
+  { "source": "gugak-open", "package": "gugak_audio_wind_daegeum.zip", "title": "국립국악원 AI국악음원 연주 관악기(대금·소금)", "dataset": "https://www.data.go.kr/data/15179576/fileData.do",
+    "file": "https://files.gugak.go.kr/gugak-open/packages/audio/gugak_audio_wind_daegeum.zip", "instrument": null, "years": "2014-2024",
+    "license": "KOGL1", "licenseName": "공공누리 제1유형(출처표시)", "checkedAt": "2027-01-01", "evidence": "국립국악원 내려받기 안내에서 제1유형 확인. 산조 묶음(제2유형)과 다른 자료." },
+  { "source": "gugak-open", "package": "gugak_audio_string_etc.zip", "title": "국립국악원 AI국악음원 연주 현악기(거문고·가야금·아쟁·양금)", "dataset": "https://www.data.go.kr/data/15179580/fileData.do",
+    "file": "https://files.gugak.go.kr/gugak-open/packages/audio/gugak_audio_string_etc.zip", "instrument": null, "years": "2014-2024",
+    "license": "KOGL1", "licenseName": "공공누리 제1유형(출처표시)", "checkedAt": "2027-01-01", "evidence": "국립국악원 내려받기 안내에서 제1유형 확인. 산조 묶음(제2유형)과 다른 자료." }
+]

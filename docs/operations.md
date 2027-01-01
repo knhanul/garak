@@ -1,0 +1,77 @@
+# 운영
+
+운영 배포는 아직 하지 않았다. 아래 순서는 로컬 PostgreSQL 16에서 배포, 실패한 판의 전환 차단, 되돌리기, 백업, 복구까지 시험했다. Caddy와 systemd 설정은 실제 서버에서 적용해 보지 않았다.
+
+## 배치
+
+| 위치 | 하는 일 |
+|---|---|
+| VPS | 웹, PostgreSQL, 재생 파일 캐시(기본 2GB). NAS `garak/` 읽기 전용 |
+| NAS에 쓸 수 있는 기기 | `garak-worker`. 원본 보관, 변환, 분석 |
+| NAS | `original/` `web/` `analysis/` `backups/` |
+
+NAS는 WireGuard 안에서만 연다. VPS의 연결이 읽기 전용이면 권한을 넓히지 말고 작업자를 NAS 쪽에 둔다. 관리 화면의 올리기를 쓰려면 두 기기가 `INBOX_ROOT`를 함께 봐야 한다. 그렇지 않으면 작업자 쪽에서 `folder` 명령으로 반입한다.
+
+## 환경변수
+
+값은 `/etc/garak/web.env`, `/etc/garak/worker.env`(소유 root:garak, 0640)에만 둔다.
+
+| 이름 | 쓰는 곳 | 설명 |
+|---|---|---|
+| `DATABASE_URL` | 둘 다 | PostgreSQL |
+| `SITE_URL` | 웹 | `https://garak.nuni.co.kr` |
+| `NAS_ROOT` | 둘 다 | NAS `garak` 폴더의 절대 경로 |
+| `MEDIA_CACHE_ROOT`, `MEDIA_CACHE_MAX_MB` | 웹 | 캐시 위치와 상한 |
+| `INBOX_ROOT` | 둘 다 | 관리 화면에서 올린 파일을 잠시 두는 곳 |
+| `NAS_MIN_FREE_GB` | 작업자 | 남은 용량이 이보다 적으면 수집을 멈춘다 |
+| `NUNI_ID_CLIENT_ID`, `NUNI_ID_CLIENT_SECRET` | 웹 | 누니 ID에 등록한 클라이언트. 돌아올 주소는 `https://garak.nuni.co.kr/auth/callback` |
+| `ADMIN_SUBS` | 웹 | 관리자로 둘 누니 ID의 `sub`, 쉼표로 나눔 |
+| `ADMIN_LINK_ENABLED` | 웹 | 1회용 관리 주소를 받을지. 누니 ID를 연결하면 0 |
+| `GUGAK_API_KEY` | 작업자 | 공공데이터포털 [국악 음원 데이터 조회](https://www.data.go.kr/data/15179480/openapi.do) 활용신청 키 |
+| `GUGAK_API_LIST_OP` | 작업자 | 목록 조회 기능의 경로 이름. 공개 안내에 경로가 없어 `getAudioList`를 임시로 쓴다. 활용신청 뒤 명세서의 값으로 바꾼다 |
+| `YOUTUBE_API_KEY` | 둘 다 | YouTube Data API v3. 목록과 영상 상태 읽기 |
+| `YOUTUBE_OAUTH_CLIENT_ID`, `_SECRET`, `_REFRESH_TOKEN` | 둘 다 | 관리 채널의 목록 순서를 바꿀 때만 |
+
+## 음원 반입
+
+```bash
+npm run worker -- list <AI국악음원 목록 CSV>          # 10,012건의 이름과 건별 이용조건
+npm run worker -- package <ZIP 경로나 https 주소>      # 라벨과 원본 반입. --only 목록파일, --limit N, --labels-only
+npm run worker -- folder <폴더>                        # manifest.csv, 번호.json, 번호.wav
+npm run worker -- jobs                                 # 변환
+npm run worker -- publish                              # 이용조건이 확인되고 변환이 끝난 것만 공개
+npm run worker -- seed                                 # 비교 묶음과 글
+```
+
+다시 실행해도 늘어나지 않고 이미 받은 것은 건너뛴다. 운영자가 고친 이름, 구간, 이용조건은 덮어쓰지 않는다. 공공누리 제2유형 601건은 서비스의 상업성 판단이 끝날 때까지 반입해도 공개하지 않는다.
+
+변환은 5번 실패하면 격리되고 관리 화면 ‘손볼 것’에 나온다. 원인을 고친 뒤 ‘다시 시도’를 누른다.
+
+## 배포와 되돌리기
+
+```bash
+sudo -u garak deploy/release.sh <받은 소스 폴더>   # 빌드, 백업, 마이그레이션, 시험 실행, 전환
+sudo -u garak deploy/rollback.sh                   # 바로 앞 판으로
+```
+
+`release.sh`는 새 판이 3190번에서 정상으로 응답해야 `current`를 바꾼다. 마이그레이션은 열과 표를 더하기만 해서 앞 판도 그대로 동작한다. 열을 없애는 변경은 두 번에 나눠 배포한다. `garak` 계정에는 `systemctl restart garak-web`만 sudo로 허용한다.
+
+처음 한 번: `/srv/garak`, `/var/cache/garak`, `/var/lib/garak/inbox`를 `garak` 소유로 만들고, `deploy/*.service`를 `/etc/systemd/system`에, `deploy/Caddyfile`의 블록을 기존 Caddy 설정 끝에 더한 뒤 `caddy validate`로 확인하고 다시 읽힌다. HAEGUM 블록은 바꾸지 않는다.
+
+## 백업과 복구
+
+```bash
+DATABASE_URL=... deploy/backup.sh <NAS>/garak/backups    # 매일 cron
+deploy/restore.sh <덤프> <비어 있는 DB 주소>
+```
+
+복구는 비어 있는 DB에만 한다. 복구한 DB로 웹을 따로 띄워 `/api/health`와 음원 하나를 확인한 뒤 `DATABASE_URL`을 바꾼다. 분기마다 한 번 연습한다. 원본과 변환본은 NAS 스냅샷으로 지킨다. 변환본은 원본에서 다시 만들 수 있다.
+
+## 장애
+
+| 상황 | 이용자에게 보이는 것 | 할 일 |
+|---|---|---|
+| NAS 끊김 | 캐시에 있는 소리, 글, YouTube는 그대로. 없는 소리는 ‘다시 듣기’ | WireGuard와 마운트 확인. `/api/health`의 `nas` |
+| 권리 회수 요청 | 회수 즉시 검색, 직접 주소, 글, 비교에서 사라짐 | 관리 > 음원 > 회수하기. NAS 원본은 따로 판단해 지운다 |
+| YouTube 목록이 비공개로 바뀜 | 마지막 정보를 보이다 30일 뒤 곡 정보만 지움 | 관리 > 재생목록에서 내리거나 바꾼다 |
+| YouTube 사용량 초과 | 영향 없음 | 동기화는 태평양 시간 자정 뒤 그 자리부터 이어 간다 |

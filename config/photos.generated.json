@@ -1,0 +1,192 @@
+{
+ "haegeum": {
+  "width": 4640,
+  "height": 4300,
+  "widths": [
+   480,
+   900,
+   1500
+  ],
+  "alt": "세워 둔 해금의 붉은 울림통 앞으로 말총 활이 비스듬히 놓여 있다",
+  "tone": "#dddddd",
+  "credit": {
+   "provider": "국립국악원",
+   "title": "해금",
+   "id": "IMG-2026-000163",
+   "license": "공공누리 제1유형",
+   "url": "https://www.data.go.kr/data/15179596/fileData.do",
+   "changes": "잘라내기, 크기 축소, 형식 변환"
+  }
+ },
+ "haegeum-poster": {
+  "width": 3800,
+  "height": 4660,
+  "widths": [
+   480,
+   900,
+   1500
+  ],
+  "alt": "해금의 휘어진 목과 두 주아, 붉은 울림통 앞을 활대가 사선으로 가로지른다",
+  "tone": "#dcdcdc",
+  "credit": {
+   "provider": "국립국악원",
+   "title": "해금",
+   "id": "IMG-2026-000163",
+   "license": "공공누리 제1유형",
+   "url": "https://www.data.go.kr/data/15179596/fileData.do",
+   "changes": "잘라내기, 크기 축소, 형식 변환"
+  }
+ },
+ "haegeum-pegs": {
+  "width": 2300,
+  "height": 2300,
+  "widths": [
+   480,
+   900,
+   1500
+  ],
+  "alt": "해금의 휘어진 목과 두 줄이 감긴 주아",
+  "tone": "#dddddd",
+  "credit": {
+   "provider": "국립국악원",
+   "title": "해금",
+   "id": "IMG-2026-000163",
+   "license": "공공누리 제1유형",
+   "url": "https://www.data.go.kr/data/15179596/fileData.do",
+   "changes": "잘라내기, 크기 축소, 형식 변환"
+  }
+ },
+ "haegeum-strings": {
+  "width": 4912,
+  "height": 6400,
+  "widths": [
+   480,
+   900,
+   1500
+  ],
+  "alt": "개량해금 울림통의 나뭇결 위로 두 줄과 원산이 보이는 근접 사진",
+  "tone": "#afb0b2",
+  "credit": {
+   "provider": "국립국악원",
+   "title": "개량해금",
+   "id": "IMG-2026-000130",
+   "license": "공공누리 제1유형",
+   "url": "https://www.data.go.kr/data/15179596/fileData.do",
+   "changes": "잘라내기, 크기 축소, 형식 변환"
+  }
+ },
+ "daegeum": {
+  "width": 4655,
+  "height": 4895,
+  "widths": [
+   480,
+   900,
+   1500
+  ],
+  "alt": "비스듬히 놓인 산조대금의 취구와 청공, 지공",
+  "tone": "#f5f5f5",
+  "credit": {
+   "provider": "국립국악원",
+   "title": "산조대금 02",
+   "id": "IMG-2026-002242",
+   "license": "공공누리 제1유형",
+   "url": "https://www.data.go.kr/data/15179596/fileData.do",
+   "changes": "잘라내기, 크기 축소, 형식 변환"
+  }
+ },
+ "gayageum": {
+  "width": 4912,
+  "height": 7360,
+  "widths": [
+   480,
+   900,
+   1500
+  ],
+  "alt": "산조가야금의 오동나무 판 위에 줄지어 선 안족과 열두 줄",
+  "tone": "#70432b",
+  "credit": {
+   "provider": "국립국악원",
+   "title": "산조가야금 06",
+   "id": "IMG-2026-002212",
+   "license": "공공누리 제1유형",
+   "url": "https://www.data.go.kr/data/15179596/fileData.do",
+   "changes": "잘라내기, 크기 축소, 형식 변환"
+  }
+ },
+ "geomungo": {
+  "width": 7206,
+  "height": 5702,
+  "widths": [
+   480,
+   900,
+   1500
+  ],
+  "alt": "비스듬히 놓인 거문고의 괘와 여섯 줄, 옆에 놓인 술대",
+  "tone": "#f5f5f5",
+  "credit": {
+   "provider": "국립국악원",
+   "title": "거문고 03",
+   "id": "IMG-2026-002224",
+   "license": "공공누리 제1유형",
+   "url": "https://www.data.go.kr/data/15179596/fileData.do",
+   "changes": "잘라내기, 크기 축소, 형식 변환"
+  }
+ },
+ "ajaeng": {
+  "width": 2148,
+  "height": 1303,
+  "widths": [
+   480,
+   900,
+   1500
+  ],
+  "alt": "낮은 받침에 기대 놓인 산조아쟁과 앞에 놓인 활",
+  "tone": "#3d4060",
+  "credit": {
+   "provider": "국립국악원",
+   "title": "산조아쟁",
+   "id": "IMG-2026-000531",
+   "license": "공공누리 제1유형",
+   "url": "https://www.data.go.kr/data/15179596/fileData.do",
+   "changes": "잘라내기, 크기 축소, 형식 변환"
+  }
+ },
+ "piri": {
+  "width": 4916,
+  "height": 4017,
+  "widths": [
+   480,
+   900,
+   1500
+  ],
+  "alt": "비스듬히 놓인 향피리의 지공과 겹서",
+  "tone": "#f5f5f5",
+  "credit": {
+   "provider": "국립국악원",
+   "title": "향피리 02",
+   "id": "IMG-2026-002366",
+   "license": "공공누리 제1유형",
+   "url": "https://www.data.go.kr/data/15179596/fileData.do",
+   "changes": "잘라내기, 크기 축소, 형식 변환"
+  }
+ },
+ "sogeum": {
+  "width": 5977,
+  "height": 2733,
+  "widths": [
+   480,
+   900,
+   1500
+  ],
+  "alt": "가로로 놓인 소금의 취구와 지공",
+  "tone": "#f5f5f5",
+  "credit": {
+   "provider": "국립국악원",
+   "title": "소금 01",
+   "id": "IMG-2026-002293",
+   "license": "공공누리 제1유형",
+   "url": "https://www.data.go.kr/data/15179596/fileData.do",
+   "changes": "잘라내기, 크기 축소, 형식 변환"
+  }
+ }
+}

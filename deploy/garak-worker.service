@@ -1,0 +1,19 @@
+# NAS에 쓸 수 있는 기기에서만 켠다. VPS의 NAS 연결이 읽기 전용이면 VPS에는 두지 않는다.
+[Unit]
+Description=누니 가락 수집·변환 작업자
+After=network-online.target
+
+[Service]
+User=garak
+WorkingDirectory=/srv/garak/current
+EnvironmentFile=/etc/garak/worker.env
+ExecStart=/usr/bin/node worker/cli.ts daemon
+Restart=always
+RestartSec=10
+Nice=10
+NoNewPrivileges=true
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

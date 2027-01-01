@@ -1,0 +1,37 @@
+# 기존 Caddy 설정에 이 블록만 더한다. HAEGUM 블록은 건드리지 않는다.
+garak.nuni.co.kr {
+	encode zstd gzip
+	@upload path /api/admin/upload
+	request_body @upload {
+		max_size 300MB
+	}
+	@other not path /api/admin/upload
+	request_body @other {
+		max_size 4MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	reverse_proxy 127.0.0.1:3100 {
+		health_uri /api/health
+		health_interval 30s
+	}
+	log {
+		output file /var/log/caddy/garak.log {
+			roll_size 20MiB
+			roll_keep 10
+		}
+		format filter {
+			wrap json
+			fields {
+				request>headers>Cookie delete
+				request>uri query {
+					delete token
+					delete code
+					delete state
+				}
+			}
+		}
+	}
+}
