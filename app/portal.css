@@ -80,3 +80,6 @@
 .week-new .film-act { flex-wrap: nowrap; } @media (max-width: 599px) { :is(.picks, .films, .mine-films) .film:not(:first-child) .film-act { flex-wrap: nowrap; } }
 @media (max-width: 389px) { .week-new .film .film-hit, :is(.picks, .films, .mine-films) .film:not(:first-child) .film-hit { grid-template-columns: 35% minmax(0, 1fr); column-gap: 12px; } .week-new .film .film-act, :is(.picks, .films, .mine-films) .film:not(:first-child) .film-act { margin-left: calc(35% + 12px); } }
 .b-track .rows li { border: 0; } .b-track figcaption { padding-top: 0; }
+@media (min-width: 900px) { .filters-open[data-more] { display: inline-flex; } }
+.pick { grid-template-columns: 1fr 1fr; gap: 2px 6px; } .pick button { gap: 10px; } .pick img { width: 56px; height: 52px; flex: none; } @media (max-width: 599px) { .pick span { font-size: 0; } .pick b { font-size: 18px; } }
+@media (min-width: 900px) { .sheet.watch { width: min(1080px, calc(100vw - 80px), calc((100dvh - 320px) * 16 / 9)); min-width: 520px; } }

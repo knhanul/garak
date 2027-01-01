@@ -1,6 +1,6 @@
 # 누니 가락
 
-내 악기로 연주할 음악을 찾아 YouTube 재생목록으로 이어 듣고, 국립국악원 음원으로 시김새를 귀로 비교하는 서비스입니다. HAEGUM과 코드, DB, 배포가 분리되어 있습니다.
+중급 이상 취미 국악인을 위한 국악 포털입니다. 공식 채널의 영상과 재생목록, 공연 일정, 국립국악원 음원의 갈래·악기·시김새, 짧은 글을 한자리에서 찾습니다. HAEGUM과 코드, DB, 배포가 분리되어 있습니다.
 
 ## 실행
 
@@ -32,9 +32,10 @@ npm run build && npm run test:e2e   # 브라우저. garak_e2e DB 필요
 
 - `app/`, `components/` 화면. `app/admin`은 관리 화면
 - `lib/` 재생기, 음향 처리, 자료 조회, 로그인, YouTube
+- `config/` 갈래, 악기, 첫 영상·공연·글·재생목록
 - `worker/` 수집, 변환, 공공 API. 웹과 따로 실행한다
 - `db/migrations/` 더하기만 하는 마이그레이션
 - `deploy/` Caddy, systemd, 배포, 백업, 복구, 되돌리기
-- `docs/garak/` 제품과 디자인 기준, [디자인 결정 기록](docs/garak/design/record.md)
+- `docs/garak/` [제품 구조](docs/garak/PRODUCT-ARCHITECTURE.md), [이용 흐름](docs/garak/USER-FLOWS.md), [개편 전 점검](docs/garak/review/BASELINE-AUDIT.md), [디자인 결정 기록](docs/garak/design/record.md)
 
 악기 사진과 음원은 국립국악원 자료이며 공공누리 제1유형입니다. 글꼴 Pretendard는 SIL OFL 1.1입니다.
