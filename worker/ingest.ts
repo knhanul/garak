@@ -121,12 +121,15 @@ export async function ingestPackage(src: Source, opt: PackageOptions = {}) {
   // 전체 목록 CSV의 해시는 정제 전 파일 기준이라 묶음의 WAV와 다르다. 대조는 묶음 안 manifest.csv로 한다.
   const mf = map.get('manifest.csv'); if (!mf) throw new Error('묶음에 manifest.csv가 없습니다');
   const expected = new Map(parseCsv((await readEntry(src, mf, 50 << 20)).toString('utf8')).map(r => [r.assetNo, r.sha256]));
+  const labelHave = new Set((await q(`select audio_no from audio_files where kind='label'`)).map(r => r.audio_no));
   const res = { seen: nos.length, stored: 0, labeled: 0, failed: [] as { no: string; error: string }[] }; let i = 0;
   const work = async () => {
     for (let no; (no = nos[i++]);) try {
       const lb = await readEntry(src, map.get(`${no}.json`)!, 5 << 20); await applyLabel(JSON.parse(lb.toString('utf8'))); res.labeled++;
       const w = map.get(`${no}.wav`);
       if (!opt.labelsOnly && w && !have.has(no) && await storeOriginal(no, await readEntry(src, w), lb, expected.get(no))) res.stored++;
+      // 원본만 저장되고 라벨 사본이 빠진 채 끊겼으면 사본만 채운다.
+      else if (!opt.labelsOnly && have.has(no) && !labelHave.has(no)) { await assertSpace(lb.length); await addFile(no, 'label', await putAtomic(`original/json/${no}.json`, lb), 'application/json'); }
       opt.onProgress?.(res.labeled);
     } catch (e) { res.failed.push({ no, error: (e as Error).message }); }
   };

@@ -4,7 +4,7 @@
 
 ## Docker 배포
 
-`/srv/garak` 아래에 `src`(이 저장소), `env`(값, 0700), `backups`, `nas/garak`(NAS 전용 마운트)을 둔다. 컨테이너는 `garak-web`, `garak-worker`, `garak-db` 셋이고 호스트 포트를 열지 않는다. NAS 폴더에는 `.garak-nas` 파일이 있어야 쓴다. 연결이 끊겨 빈 폴더만 보이면 수집이 멈추고 웹은 캐시로 이어 간다.
+`/srv/garak` 아래에 `src`(이 저장소), `env`(값, 0700), `backups`, `nas/garak`(NAS 전용 마운트)을 둔다. 컨테이너는 `garak-web`, `garak-worker`, `garak-db` 셋이고 호스트 포트를 열지 않는다. NAS 폴더에는 `.garak-nas` 파일이 있어야 쓴다. 연결이 끊겨 빈 폴더만 보이면 수집이 멈추고 웹은 캐시로 이어 간다. 마운트에는 `noserverino`를 넣는다. 이 NAS는 서로 다른 파일에 같은 inode 번호를 준 적이 있어, 없으면 쓴 직후 다른 파일을 읽을 수 있다.
 
 ```bash
 deploy/docker/init.sh        # 처음 한 번. 폴더와 환경 파일
