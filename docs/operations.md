@@ -23,7 +23,7 @@ deploy/docker/restore-drill.sh <덤프>   # 임시 DB에 복구해 건수 확인
    `GARAK_TAG=$(cat /srv/garak/current-tag) docker compose -f deploy/docker/compose.yml run -d --name garak-portal-import worker sh deploy/docker/portal-import.sh`
 3. `/api/health`, 홈, 갈래 재생, 영상 창, 관리 > 영상을 확인한다.
 
-로컬에서 앞 판의 DB(목록 10,012건)를 백업하고 새 판으로 올린 뒤, 그 백업을 빈 DB에 복구했고, 새 판의 DB에 앞 판 코드를 붙여 주요 아홉 주소가 열리는 것까지 시험했다. 컨테이너로 바꾸고 되돌리는 것은 서버에서 확인한다.
+로컬에서 앞 판의 DB(목록 10,012건)를 백업하고 새 판으로 올린 뒤, 그 백업을 빈 DB에 복구했고, 새 판의 DB에 앞 판 코드를 붙여 주요 아홉 주소가 열리는 것까지 시험했다. 2027년 1월 2일 운영에 올렸다(판 `9e71ee7`, 앞 판 `a9b75ff`). 250건을 실패 없이 받아 243건을 공개했고, 악기 목록에 없는 바라 5건과 대피리 2건은 보류했다. 서버에서 실제로 되돌려 보지는 않았다.
 
 ## 영상과 공연
 

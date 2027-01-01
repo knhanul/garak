@@ -30,7 +30,7 @@ COPY lib ./lib
 COPY worker ./worker
 COPY config ./config
 COPY db ./db
-COPY deploy/docker/first-import.sh ./deploy/docker/
+COPY deploy/docker/first-import.sh deploy/docker/portal-import.sh ./deploy/docker/
 RUN mkdir -p /inbox && chown node:node /inbox
 USER node
 CMD ["node","worker/cli.ts","daemon"]
