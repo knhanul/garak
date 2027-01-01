@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import { getInstruments } from './data.ts';
-/** 고른 악기가 없으면 해금을 '오늘의 악기'로 보여 준다. 고른 것처럼 표시하지 않는다. */
-export async function currentInstrument() {
-  const all = await getInstruments(), c = (await cookies()).get('garak_inst')?.value, mine = all.find(i => i.slug === c);
-  return { all, chosen: !!mine, inst: mine ?? all.find(i => i.slug === 'haegeum') ?? all[0] };
+/** 이용자가 고른 악기와 감상 중심 여부. 고르지 않았으면 null 이고, 어떤 악기도 대신 세우지 않는다. */
+export async function taste() {
+  const [all, c] = await Promise.all([getInstruments(), cookies()]), listenOnly = c.get('garak_listen')?.value === '1';
+  return { all, listenOnly, inst: listenOnly ? null : all.find(i => i.slug === c.get('garak_inst')?.value) ?? null };
 }

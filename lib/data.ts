@@ -1,12 +1,14 @@
 import { one, q } from './db.ts';
+import { getFilmsById, getTracksById, soundWhere, type SoundQuery } from './portal.ts';
+import type { Film } from './video.ts';
 import type { Block, Clip, Pair, Playlist, Sound, Story } from './types.ts';
 
 const CLIP = `s.segment_id as id, s.audio_no as "audioNo", p.media_version as v, coalesce(p.title_edit,p.piece) as title, p.instrument_slug as instrument, i.name as "instrumentName",
   t.slug as technique, coalesce(t.name, s.code_name, '구간') as "techniqueName", coalesce(s.start_edit,s.start_sec) as start, coalesce(s.end_edit,s.end_sec) as "end", p.duration, p.jangdan_name as jangdan`;
 const CLIP_FROM = `segments s join playable p using(audio_no) join instruments i on i.slug=p.instrument_slug left join techniques t on t.gk_code=s.gk_code`;
 
-export const getInstruments = () => q<{ slug: string; name: string; aliases: string[]; family: string; tagline: string; intro: string; photo: string; sounds: number; playlists: number }>(
-  `select i.slug,i.name,i.aliases,i.family,i.tagline,i.intro,i.photo,(select count(*) from playable p where p.instrument_slug=i.slug) as sounds,
+export const getInstruments = () => q<{ slug: string; name: string; aliases: string[]; family: string; tagline: string; intro: string; photo: string; class: string; sounds: number; playlists: number }>(
+  `select i.slug,i.name,i.aliases,i.family,i.tagline,i.intro,i.photo,i.class,(select count(*) from playable p where p.instrument_slug=i.slug) as sounds,
    (select count(*) from playlists l where l.state='published' and i.slug=any(l.instrument_slugs)) as playlists from instruments i order by sort`);
 export const getTechniques = () => q<{ slug: string; name: string; short: string; listen: string }>(`select slug,name,short,listen_for as listen from techniques order by sort`);
 
@@ -15,13 +17,10 @@ export async function getClips(ids: string[]): Promise<Clip[]> {
   const rows = await q<Clip>(`select ${CLIP} from ${CLIP_FROM} where s.segment_id=any($1) and s.state='ok'`, [ids]);
   return ids.map(id => rows.find(r => r.id === id)).filter((c): c is Clip => !!c);
 }
-export interface SoundFilter { instrument?: string; technique?: string; emotion?: string; kind?: string; q?: string; page?: number; size?: number }
+export type SoundFilter = SoundQuery;
 const where = (f: SoundFilter) => {
-  const w = [`s.state='ok'`], v: unknown[] = []; const add = (sql: string, x: unknown) => { v.push(x); w.push(sql.replace('?', `$${v.length}`)); };
-  if (f.instrument) add('p.instrument_slug=?', f.instrument);
-  if (f.technique) add('t.slug=?', f.technique);
-  if (f.emotion) add('exists(select 1 from audio_emotions e where e.audio_no=p.audio_no and e.code_name=?)', f.emotion);
-  if (f.kind) add('p.classification=?', f.kind);
+  const w = [`s.state='ok'`, 't.slug is not null'], v: unknown[] = []; const add = (sql: string, x: unknown) => { v.push(x); w.push(sql.replace('?', `$${v.length}`)); };
+  w.push(...soundWhere(f, v)); if (f.technique) add('t.slug=?', f.technique);
   for (const word of (f.q ?? '').trim().toLowerCase().split(/\s+/).filter(Boolean).slice(0, 5)) {
     v.push(`%${word.replace(/[%_\\]/g, m => '\\' + m)}%`); const n = `$${v.length}`;
     w.push(`(p.search like ${n} or p.title_edit ilike ${n} or lower(i.name||' '||array_to_string(i.aliases,' ')) like ${n} or lower(t.name||' '||array_to_string(t.aliases,' ')) like ${n})`);
@@ -58,10 +57,10 @@ export async function similarClips(c: Clip, n = 6): Promise<Clip[]> {
     and coalesce(p.title_edit,p.piece)<>$4 order by p.instrument_slug,coalesce(p.title_edit,p.piece),s.clarity desc) x order by same desc, abs(("end"-start)-$5) limit $6`, [c.technique, c.audioNo, c.instrument, c.title, c.end - c.start, n]);
 }
 
-const PL = `slug,youtube_id as "youtubeId",title,blurb,source_title as "sourceTitle",channel_title as "channelTitle",channel_url as "channelUrl",instrument_slugs as instruments,genres,moods,item_count as "itemCount",checked_at as "checkedAt",
+const PL = `slug,youtube_id as "youtubeId",title,blurb,source_title as "sourceTitle",channel_title as "channelTitle",channel_url as "channelUrl",instrument_slugs as instruments,genres,genre_slugs as "genreSlugs",moods,item_count as "itemCount",checked_at as "checkedAt",
   coalesce(checked_at > now()-interval '30 days',false) as fresh`;
 async function withItems(rows: Omit<Playlist, 'items'>[], limit = 500): Promise<Playlist[]> {
-  const it = await q(`select playlist_slug,position,video_id as "videoId",coalesce(title_edit,title) as title,channel_title as channel,duration_sec as duration,availability,embeddable,featured,note from playlist_items where playlist_slug=any($1) and position<$2 order by position`, [rows.map(r => r.slug), limit]);
+  const it = await q(`select playlist_slug,position,video_id as "videoId",coalesce(title_edit,(select v.title_edit from videos v where v.video_id=playlist_items.video_id),title) as title,channel_title as channel,duration_sec as duration,availability,embeddable,featured,note from playlist_items where playlist_slug=any($1) and position<$2 order by position`, [rows.map(r => r.slug), limit]);
   // 30일 넘게 확인하지 못한 외부 정보는 보여 주지 않는다. 링크 자체는 남긴다.
   return rows.map(r => ({ ...r, checkedAt: r.checkedAt && String(new Date(r.checkedAt).toISOString()), itemCount: r.fresh ? r.itemCount : null, items: r.fresh ? it.filter(i => i.playlist_slug === r.slug) : [] }));
 }
@@ -84,11 +83,12 @@ export async function getPairs(instrument?: string): Promise<Pair[]> {
 export async function todayPair(instrument: string) { const p = await getPairs(instrument); return p.length ? p[dayNo() % p.length] : null; }
 
 const ST = `s.slug,v.title,v.dek,s.photo,s.instrument_slugs as instruments,v.blocks,s.published_at as "publishedAt"`;
-export const getStories = (instrument?: string) => q<Story>(`select ${ST} from stories s join story_versions v on v.slug=s.slug and v.version=s.published_version where s.state='published' ${instrument ? 'and $1=any(s.instrument_slugs)' : ''} order by s.sort,s.published_at desc`, instrument ? [instrument] : []);
-export const getStory = (slug: string) => one<Story>(`select ${ST} from stories s join story_versions v on v.slug=s.slug and v.version=s.published_version where s.state='published' and s.slug=$1`, [slug]);
+export const getStories = (instrument?: string) => q<Story>(`select ${ST} from stories s join story_versions v on v.slug=s.slug and v.version=s.published_version where s.state='published' and s.published_at<=now() ${instrument ? 'and $1=any(s.instrument_slugs)' : ''} order by s.sort,s.published_at desc`, instrument ? [instrument] : []);
+export const getStory = (slug: string) => one<Story>(`select ${ST} from stories s join story_versions v on v.slug=s.slug and v.version=s.published_version where s.state='published' and s.published_at<=now() and s.slug=$1`, [slug]);
 export async function resolveBlocks(blocks: Block[]) {
   const ids = blocks.flatMap(b => b.type === 'segment' ? [b.segmentId] : b.type === 'pair' ? [b.a, b.b] : []);
-  const clips = new Map((await getClips([...new Set(ids)])).map(c => [c.id, c]));
-  const lists = new Map<string, Playlist | null>(); for (const b of blocks) if ((b.type === 'playlist' || b.type === 'video') && !lists.has(b.playlist)) lists.set(b.playlist, await getPlaylist(b.playlist));
-  return { clips, lists };
+  const clips = new Map([...await getClips([...new Set(ids)]), ...await getTracksById(blocks.flatMap(b => b.type === 'track' ? [b.audioNo] : []))].map(c => [c.id, c]));
+  const lists = new Map<string, Playlist | null>(); for (const b of blocks) if ((b.type === 'playlist' || (b.type === 'video' && b.playlist !== 'v')) && !lists.has(b.playlist)) lists.set(b.playlist, await getPlaylist(b.playlist));
+  const films = new Map<string, Film>((await getFilmsById(blocks.flatMap(b => b.type === 'video' && b.playlist === 'v' ? [b.videoId] : []))).map(f => [f.videoId, f]));
+  return { clips, lists, films };
 }

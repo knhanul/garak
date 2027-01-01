@@ -188,5 +188,176 @@
    "url": "https://www.data.go.kr/data/15179596/fileData.do",
    "changes": "잘라내기, 크기 축소, 형식 변환"
   }
+ },
+ "taepyeongso": {
+  "width": 6952,
+  "height": 5469,
+  "widths": [
+   480,
+   900,
+   1500
+  ],
+  "alt": "나무 관과 금속 나팔을 이은 태평소가 비스듬히 놓여 있다",
+  "tone": "#f5f5f5",
+  "credit": {
+   "provider": "국립국악원",
+   "title": "태평소 02",
+   "id": "IMG-2026-002360",
+   "license": "공공누리 제1유형",
+   "url": "https://www.data.go.kr/data/15179596/fileData.do",
+   "changes": "잘라내기, 크기 축소, 형식 변환"
+  }
+ },
+ "yanggeum": {
+  "width": 7360,
+  "height": 4912,
+  "widths": [
+   480,
+   900,
+   1500
+  ],
+  "alt": "양금의 쇠줄과 둥근 구멍이 난 괘를 가까이에서 본 모습",
+  "tone": "#bdbcba",
+  "credit": {
+   "provider": "국립국악원",
+   "title": "양금 04",
+   "id": "IMG-2026-002313",
+   "license": "공공누리 제1유형",
+   "url": "https://www.data.go.kr/data/15179596/fileData.do",
+   "changes": "잘라내기, 크기 축소, 형식 변환"
+  }
+ },
+ "danso": {
+  "width": 4463,
+  "height": 5016,
+  "widths": [
+   480,
+   900,
+   1500
+  ],
+  "alt": "마디가 보이는 대나무 단소의 취구와 위쪽 구멍",
+  "tone": "#f5f5f5",
+  "credit": {
+   "provider": "국립국악원",
+   "title": "단소 01",
+   "id": "IMG-2026-002238",
+   "license": "공공누리 제1유형",
+   "url": "https://www.data.go.kr/data/15179596/fileData.do",
+   "changes": "잘라내기, 크기 축소, 형식 변환"
+  }
+ },
+ "saenghwang": {
+  "width": 4527,
+  "height": 6477,
+  "widths": [
+   480,
+   900,
+   1500
+  ],
+  "alt": "검은 공명통에 길이가 다른 대나무 관을 꽂은 생황",
+  "tone": "#ececec",
+  "credit": {
+   "provider": "국립국악원",
+   "title": "생황 04",
+   "id": "IMG-2026-002285",
+   "license": "공공누리 제1유형",
+   "url": "https://www.data.go.kr/data/15179596/fileData.do",
+   "changes": "잘라내기, 크기 축소, 형식 변환"
+  }
+ },
+ "janggu": {
+  "width": 7022,
+  "height": 5692,
+  "widths": [
+   480,
+   900,
+   1500
+  ],
+  "alt": "붉은 울림통에 줄을 맨 장구와 채",
+  "tone": "#f5f5f5",
+  "credit": {
+   "provider": "국립국악원",
+   "title": "정악장구 01",
+   "id": "IMG-2026-002333",
+   "license": "공공누리 제1유형",
+   "url": "https://www.data.go.kr/data/15179596/fileData.do",
+   "changes": "잘라내기, 크기 축소, 형식 변환"
+  }
+ },
+ "buk": {
+  "width": 5197,
+  "height": 5438,
+  "widths": [
+   480,
+   900,
+   1500
+  ],
+  "alt": "줄로 가죽을 조인 북과 나무 북채",
+  "tone": "#f5f5f5",
+  "credit": {
+   "provider": "국립국악원",
+   "title": "농악북 01",
+   "id": "IMG-2026-002267",
+   "license": "공공누리 제1유형",
+   "url": "https://www.data.go.kr/data/15179596/fileData.do",
+   "changes": "잘라내기, 크기 축소, 형식 변환"
+  }
+ },
+ "kkwaenggwari": {
+  "width": 7858,
+  "height": 4798,
+  "widths": [
+   480,
+   900,
+   1500
+  ],
+  "alt": "놋쇠 꽹과리와 오색 천을 단 채",
+  "tone": "#f5f5f5",
+  "credit": {
+   "provider": "국립국악원",
+   "title": "꽹과리 01",
+   "id": "IMG-2026-002227",
+   "license": "공공누리 제1유형",
+   "url": "https://www.data.go.kr/data/15179596/fileData.do",
+   "changes": "잘라내기, 크기 축소, 형식 변환"
+  }
+ },
+ "jing": {
+  "width": 8184,
+  "height": 5920,
+  "widths": [
+   480,
+   900,
+   1500
+  ],
+  "alt": "겹겹의 둥근 자국이 난 징과 천을 단 징채",
+  "tone": "#f5f5f5",
+  "credit": {
+   "provider": "국립국악원",
+   "title": "징 01",
+   "id": "IMG-2026-002349",
+   "license": "공공누리 제1유형",
+   "url": "https://www.data.go.kr/data/15179596/fileData.do",
+   "changes": "잘라내기, 크기 축소, 형식 변환"
+  }
+ },
+ "pyeonjong": {
+  "width": 5594,
+  "height": 5531,
+  "widths": [
+   480,
+   900,
+   1500
+  ],
+  "alt": "용머리 장식 틀에 두 줄로 종을 매단 편종",
+  "tone": "#ebebeb",
+  "credit": {
+   "provider": "국립국악원",
+   "title": "편종",
+   "id": "IMG-2026-000471",
+   "license": "공공누리 제1유형",
+   "url": "https://www.data.go.kr/data/15179596/fileData.do",
+   "changes": "잘라내기, 크기 축소, 형식 변환"
+  }
  }
 }

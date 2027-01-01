@@ -1,4 +1,5 @@
 'use server';
+import { createHash } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth.ts';
@@ -8,6 +9,8 @@ import { one, q, tx } from '@/lib/db.ts';
 import { parsePlaylistInput, isVideoId } from '@/lib/format.ts';
 import { purge } from '@/lib/media-serve.ts';
 import { photo } from '@/components/Photo.tsx';
+import { TEMPLATES } from '@/lib/templates.ts';
+import { addVideo, checkVideos, collectAll, collectChannel, parseVideoInput } from '@/lib/videos.ts';
 import { planSync, refreshPlaylist, runSync } from '@/lib/youtube.ts';
 export type Result = { ok: boolean; message: string; problems?: string[] } | null;
 const s = (f: FormData, k: string, max = 2000) => String(f.get(k) ?? '').trim().slice(0, max), list = (v: string) => [...new Set(v.split(',').map(x => x.trim()).filter(Boolean))];
@@ -53,12 +56,12 @@ export async function addPlaylist(_: Result, f: FormData): Promise<Result> {
   }); if (made) redirect(`/admin/playlists/${slug}`); return r;
 }
 export async function savePlaylist(slug: string, _: Result, f: FormData) {
-  return act('playlist-edit', slug, `/admin/playlists/${slug}`, async () => { await q(`update playlists set title=$2,blurb=$3,instrument_slugs=$4,genres=$5,moods=$6,sort=$7,managed=$8,updated_at=now() where slug=$1`, [slug, s(f, 'title', 120) || slug, s(f, 'blurb', 400), f.getAll('instruments').map(String), list(s(f, 'genres')), list(s(f, 'moods')), Number(s(f, 'sort')) || 0, f.get('managed') === 'on']);
+  return act('playlist-edit', slug, `/admin/playlists/${slug}`, async () => { await q(`update playlists set title=$2,blurb=$3,instrument_slugs=$4,genres=$5,moods=$6,sort=$7,managed=$8,genre_slugs=$9,updated_at=now() where slug=$1`, [slug, s(f, 'title', 120) || slug, s(f, 'blurb', 400), f.getAll('instruments').map(String), list(s(f, 'genres')), list(s(f, 'moods')), Number(s(f, 'sort')) || 0, f.get('managed') === 'on', f.getAll('genreSlugs').map(String)]);
     const pick = new Set(f.getAll('featured').map(String)); await q('update playlist_items set featured=(video_id=any($2)) where playlist_slug=$1', [slug, [...pick]]); return '저장했습니다'; });
 }
 export async function publishPlaylist(slug: string, to: 'published' | 'withdrawn'): Promise<Result> {
-  return act(`playlist-${to}`, slug, `/admin/playlists/${slug}`, async () => { const p = await one('select checked_at,verify_method,last_error,instrument_slugs from playlists where slug=$1', [slug]); if (!p) throw new Error('없는 목록입니다');
-    if (to === 'published') { if (!p.checked_at) throw new Error('공개할 수 없습니다. 목록이 실제로 열리는지 아직 확인하지 않았습니다'); if (!p.instrument_slugs.length) throw new Error('공개할 수 없습니다. 악기를 하나 이상 골라 주세요'); }
+  return act(`playlist-${to}`, slug, `/admin/playlists/${slug}`, async () => { const p = await one('select checked_at,verify_method,last_error,instrument_slugs,genre_slugs from playlists where slug=$1', [slug]); if (!p) throw new Error('없는 목록입니다');
+    if (to === 'published') { if (!p.checked_at) throw new Error('공개할 수 없습니다. 목록이 실제로 열리는지 아직 확인하지 않았습니다'); if (!p.instrument_slugs.length && !p.genre_slugs.length) throw new Error('공개할 수 없습니다. 갈래나 악기를 하나 이상 골라 주세요'); }
     await q('update playlists set state=$2,updated_at=now() where slug=$1', [slug, to]); return to === 'published' ? '공개했습니다' : '내렸습니다'; });
 }
 /** API 키가 없을 때 운영자가 직접 열어 보고 확인했다고 적는다. 곡 정보는 만들어 내지 않는다. */
@@ -85,7 +88,7 @@ export async function savePair(id: number | null, v: { title: string; note: stri
 export async function newStory(_: Result, f: FormData): Promise<Result> {
   const slug = s(f, 'slug', 60), title = s(f, 'title', 120); let made = false;
   const r = await act('story-new', slug, '/admin/stories', async actor => { if (!/^[a-z0-9-]{3,60}$/.test(slug)) throw new Error('주소 이름은 영문 소문자, 숫자, 붙임표로 적어 주세요'); if (!title) throw new Error('제목을 적어 주세요');
-    await tx(async c => { const x = await c.query(`insert into stories(slug,title,photo) values($1,$2,'haegeum-strings') on conflict do nothing returning slug`, [slug, title]); if (!x.rowCount) throw new Error('이미 쓰고 있는 주소 이름입니다'); await c.query(`insert into story_versions(slug,version,title,dek,blocks,author,photo) values($1,1,$2,'','[]',$3,'haegeum-strings')`, [slug, title, actor]); }); made = true; return '만들었습니다'; });
+    await tx(async c => { const x = await c.query(`insert into stories(slug,title,photo) values($1,$2,'pyeonjong') on conflict do nothing returning slug`, [slug, title]); if (!x.rowCount) throw new Error('이미 쓰고 있는 주소 이름입니다'); await c.query(`insert into story_versions(slug,version,title,dek,blocks,author,photo) values($1,1,$2,'',$4,$3,'pyeonjong')`, [slug, title, actor, JSON.stringify(TEMPLATES.find(x => x.key === s(f, 'template', 20))?.blocks ?? [])]); }); made = true; return '만들었습니다'; });
   if (made) redirect(`/admin/stories/${slug}`); return r;
 }
 export interface Draft { title: string; dek: string; photo: string; instruments: string[]; sort: number; blocks: unknown }
@@ -100,6 +103,39 @@ export async function saveDraft(slug: string, base: string, d: Draft, keep = fal
   }); if (keep) await audit(actor, 'story-keep', slug, { version: r.version }); return { ok: true, message: keep ? `${r.version}번째 판으로 남겼습니다` : '저장됨', ...r }; } catch (e) { return { ok: false, message: (e as Error).message }; }
 }
 export async function checkStory(slug: string): Promise<string[]> { await requireAdmin(); const r = await one(`select v.title,v.dek,v.blocks,v.photo from stories s join story_versions v on v.slug=s.slug and v.version=s.version where s.slug=$1`, [slug]); return r ? storyProblems({ ...r, photo: r.photo && photo(r.photo) ? r.photo : null }) : ['없는 글입니다']; }
-export async function publishStory(slug: string): Promise<Result> { return act('story-publish', slug, `/admin/stories/${slug}`, async () => { const p = await checkStory(slug); if (p.length) return { ok: false, message: '아직 발행할 수 없습니다', problems: p }; await q(`update stories s set state='published',published_version=v.version,photo=v.photo,instrument_slugs=v.instrument_slugs,published_at=coalesce(s.published_at,now()) from story_versions v where s.slug=$1 and v.slug=s.slug and v.version=s.version`, [slug]); return '발행했습니다'; }); }
+/** at 을 주면 그 시각부터 보인다. 이미 지난 시각은 받지 않는다. */
+export async function publishStory(slug: string, at?: string): Promise<Result> { return act(at ? 'story-schedule' : 'story-publish', slug, `/admin/stories/${slug}`, async () => { const when = at ? new Date(`${at}:00+09:00`) : null; if (when && !(when.getTime() > Date.now())) return { ok: false, message: '지금보다 뒤의 시각을 골라 주세요' }; const p = await checkStory(slug); if (p.length) return { ok: false, message: '아직 발행할 수 없습니다', problems: p }; await q(`update stories s set state='published',published_version=v.version,photo=v.photo,instrument_slugs=v.instrument_slugs,published_at=coalesce($2,case when s.published_at<=now() then s.published_at end,now()) from story_versions v where s.slug=$1 and v.slug=s.slug and v.version=s.version`, [slug, when]); return when ? `${when.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'short' })}에 보이도록 예약했습니다` : '발행했습니다'; }); }
 export async function withdrawStory(slug: string): Promise<Result> { return act('story-withdraw', slug, `/admin/stories/${slug}`, async () => { await q(`update stories set state='withdrawn' where slug=$1`, [slug]); return '글을 내렸습니다. 주소로 들어와도 보이지 않습니다'; }); }
 export async function restoreStory(slug: string, version: number): Promise<Result> { return act('story-restore', slug, `/admin/stories/${slug}`, async actor => { await tx(async c => { const o = (await c.query('select * from story_versions where slug=$1 and version=$2', [slug, version])).rows[0]; if (!o) throw new Error('없는 판입니다'); await c.query('select 1 from stories where slug=$1 for update', [slug]); const n = (await c.query('select max(version)+1 n from story_versions where slug=$1', [slug])).rows[0].n; await c.query('update story_versions set kept=true where slug=$1 and version=(select version from stories where slug=$1)', [slug]); await c.query('insert into story_versions(slug,version,title,dek,blocks,author,photo,instrument_slugs) values($1,$2,$3,$4,$5,$6,$7,$8)', [slug, n, o.title, o.dek, JSON.stringify(o.blocks), actor, o.photo, o.instrument_slugs]); await c.query(`update stories set title=$2,dek=$3,version=$4,updated_at=date_trunc('milliseconds',clock_timestamp()) where slug=$1`, [slug, o.title, o.dek, n]); }); return `${version}번째 판을 새 초안으로 가져왔습니다`; }, { version }); }
+
+/* ── 영상, 채널, 공연 ── */
+const clean = (v: FormDataEntryValue[]) => [...new Set(v.map(String).filter(x => /^[a-z-]{2,20}$/.test(x)))].slice(0, 20);
+export async function addChannel(_: Result, f: FormData): Promise<Result> {
+  const raw = s(f, 'url', 300), id = /(UC[\w-]{22})/.exec(raw)?.[1], title = s(f, 'title', 120);
+  return act('channel-add', id ?? raw.slice(0, 60), '/admin/videos', async () => { if (!id) throw new Error('UC로 시작하는 채널 번호가 든 주소를 넣어 주세요. YouTube 채널의 정보에서 채널 ID를 복사할 수 있습니다'); if (!title) throw new Error('채널 이름을 적어 주세요');
+    const r = await q('insert into channels(channel_id,title,url,note) values($1,$2,$3,$4) on conflict do nothing returning 1', [id, title, `https://www.youtube.com/channel/${id}`, s(f, 'note', 200)]); if (!r.length) throw new Error('이미 등록한 채널입니다'); return '등록했습니다. 새 영상 찾기를 눌러 주세요'; });
+}
+export async function toggleChannel(id: string, on: boolean): Promise<Result> { return act(on ? 'channel-on' : 'channel-off', id, '/admin/videos', async () => { await q('update channels set enabled=$2 where channel_id=$1', [id, on]); return on ? '다시 살펴봅니다' : '새 영상을 더 찾지 않습니다'; }); }
+export async function findVideos(id?: string): Promise<Result> { return act('channel-collect', id ?? '모든 채널', '/admin/videos', async () => { if (id) return `새 후보 ${await collectChannel(id)}편을 찾았습니다`; const r = await collectAll(); return r.failed.length ? { ok: false, message: `새 후보 ${r.found}편. 읽지 못한 채널이 있습니다`, problems: r.failed } : `새 후보 ${r.found}편을 찾았습니다`; }); }
+export async function recheckVideos(id?: string): Promise<Result> { return act('video-check', id ?? '모두', '/admin/videos', async () => { const r = await checkVideos(id ? [id] : undefined); if (r.error) return { ok: false, message: `${r.checked}편을 확인하고 멈췄습니다. ${r.error}. 지난 상태는 그대로 둡니다` }; return r.checked ? `${r.checked}편을 확인했습니다. 열리지 않는 영상 ${r.gone}편` : '다시 볼 때가 된 영상이 없습니다'; }); }
+export async function newVideo(_: Result, f: FormData): Promise<Result> { const id = parseVideoInput(s(f, 'url', 300)); return act('video-add', id ?? '', '/admin/videos', async () => { if (!id) throw new Error('YouTube 영상 주소를 넣어 주세요'); await addVideo(id); return '후보에 넣었습니다'; }); }
+/** 저장과 공개 결정을 한 번에 받는다. 공개는 열리는 영상이고 갈래나 악기가 정해졌을 때만 된다. */
+export async function saveVideo(id: string, _: Result, f: FormData): Promise<Result> {
+  const to = s(f, 'to', 12) as 'save' | 'published' | 'excluded' | 'candidate' | 'withdrawn', inst = clean(f.getAll('instruments')), gen = clean(f.getAll('genres'));
+  return act(to === 'save' ? 'video-edit' : `video-${to}`, id, '/admin/videos', async actor => {
+    const v = await one('select availability,state from videos where video_id=$1', [id]); if (!v) throw new Error('없는 영상입니다');
+    await q(`update videos set title_edit=nullif($2,''),note=nullif($3,''),instrument_slugs=$4,genre_slugs=$5,moods=$6,form=nullif($7,''),kind=nullif($8,''),pick=$9,updated_at=now() where video_id=$1`, [id, s(f, 'title', 160), s(f, 'note', 400), inst, gen, f.getAll('moods').map(String).slice(0, 6), s(f, 'form', 20), s(f, 'kind', 20), f.get('pick') === 'on']);
+    if (to === 'save') return '저장했습니다'; if (!['published', 'excluded', 'candidate', 'withdrawn'].includes(to)) throw new Error('알 수 없는 상태입니다');
+    if (to === 'published') { if (!inst.length && !gen.length) throw new Error('고친 내용은 저장했습니다. 공개하려면 갈래나 악기를 하나 이상 골라 주세요'); if (v.availability !== 'ok') { const r = await checkVideos([id]); if (r.error) throw new Error(`고친 내용은 저장했습니다. ${r.error}. 열리는지 확인한 뒤 공개할 수 있습니다`); if (r.gone) throw new Error('이 영상은 지금 열리지 않아 공개할 수 없습니다'); } }
+    await q('update videos set state=$2,decided_at=now(),decided_by=$3 where video_id=$1', [id, to, actor]); return { published: '공개했습니다', excluded: '제외했습니다. 다시 후보로 올라오지 않습니다', candidate: '후보로 되돌렸습니다', withdrawn: '공개 화면에서 내렸습니다' }[to];
+  });
+}
+export async function saveShow(id: number | null, _: Result, f: FormData): Promise<Result> {
+  const to = s(f, 'to', 12), url = s(f, 'url', 500), at = s(f, 'at', 20), title = s(f, 'title', 160), host = s(f, 'host', 80), venue = s(f, 'venue', 80), region = s(f, 'region', 20);
+  return act(`show-${to || 'save'}`, String(id ?? 'new'), '/admin/performances', async () => {
+    if (to === 'withdrawn' && id) { await q(`update performances set state='withdrawn',updated_at=now() where id=$1`, [id]); return '내렸습니다'; }
+    if (!title || !venue || !region || !host) throw new Error('제목, 장소, 지역, 주최를 모두 적어 주세요'); if (!/^https:\/\//.test(url)) throw new Error('확인한 공식 안내 주소를 https로 적어 주세요'); const d = new Date(`${at}:00+09:00`); if (Number.isNaN(d.getTime())) throw new Error('날짜와 시각을 골라 주세요');
+    const p = [title, d, venue, region, host, s(f, 'price', 120) || null, url, s(f, 'note', 300) || null, clean(f.getAll('instruments')), clean(f.getAll('genres')), to === 'published' ? 'published' : 'draft'];
+    if (id) await q(`update performances set title=$1,starts_at=$2,venue=$3,region=$4,host=$5,price=$6,url=$7,note=$8,instrument_slugs=$9,genre_slugs=$10,state=$11,checked_at=now(),updated_at=now() where id=$12`, [...p, id]);
+    else await q(`insert into performances(title,starts_at,venue,region,host,price,url,note,instrument_slugs,genre_slugs,state,source,external_id,checked_at) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'운영자가 공식 안내에서 확인',$12,now())`, [...p, createHash('sha256').update(`${url} ${d.toISOString()} ${title}`).digest('hex').slice(0, 32)]); return to === 'published' ? '확인한 일정으로 공개했습니다' : '초안으로 저장했습니다'; });
+}

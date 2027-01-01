@@ -19,6 +19,9 @@ export const env = {
   get adminLinkEnabled() { return process.env.ADMIN_LINK_ENABLED === '1'; },
   get youtubeApiKey() { return process.env.YOUTUBE_API_KEY ?? ''; },
   get youtubeApiBase() { return process.env.YOUTUBE_API_BASE ?? 'https://www.googleapis.com/youtube/v3'; },
+  /** 키 없이 열려 있는 공식 채널 피드와 oEmbed. 새 영상 후보와 재생 가능 여부만 읽는다. */
+  get youtubeFeedBase() { return process.env.YOUTUBE_FEED_BASE ?? 'https://www.youtube.com/feeds/videos.xml'; },
+  get youtubeOembedBase() { return process.env.YOUTUBE_OEMBED_BASE ?? 'https://www.youtube.com/oembed'; },
   get youtubeTokenUrl() { return process.env.YOUTUBE_TOKEN_URL ?? 'https://oauth2.googleapis.com/token'; },
   get youtubeOAuth() {
     const { YOUTUBE_OAUTH_CLIENT_ID: id, YOUTUBE_OAUTH_CLIENT_SECRET: secret, YOUTUBE_OAUTH_REFRESH_TOKEN: refresh } = process.env;

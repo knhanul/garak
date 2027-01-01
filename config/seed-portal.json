@@ -1,0 +1,1969 @@
+{
+ "checkedAt": "2027-01-02T00:00:00+09:00",
+ "videoSource": "공식 채널 공개 목록(RSS)과 oEmbed로 확인",
+ "performanceSource": "국립국악원 공연일정",
+ "channels": [
+  {
+   "id": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "title": "국립국악원",
+   "url": "https://www.youtube.com/@gugak1951",
+   "note": "국립국악원 공식 채널. 공연 실황과 단원 연주"
+  },
+  {
+   "id": "UCaBwNyKKjDaYIzS8dhyaXBA",
+   "title": "국악방송",
+   "url": "https://www.youtube.com/@GugakTV",
+   "note": "국악방송 TV 공식 채널. 방송 음원 모음과 실황"
+  },
+  {
+   "id": "UCat--P6c-FHwYHRXWZCzclA",
+   "title": "이날치",
+   "url": "https://www.youtube.com/@LEENALCHI",
+   "note": "밴드 이날치 공식 채널"
+  },
+  {
+   "id": "UC8sQN8QJqGQ7zTef_pf27uA",
+   "title": "해파리",
+   "url": "https://www.youtube.com/@HAEPAARY",
+   "note": "일렉트로닉 듀오 해파리 공식 채널"
+  },
+  {
+   "id": "UCbl5hc9aPTha-UkttgB9bfw",
+   "title": "해금 TV",
+   "url": "https://www.youtube.com/channel/UCbl5hc9aPTha-UkttgB9bfw",
+   "note": "해금 연주 채널"
+  }
+ ],
+ "videos": [
+  {
+   "id": "OZhKG9HI60s",
+   "title": "LEENALCHI 이날치 & Sylvan Esso Present “Fast As I Can”",
+   "edit": "Fast As I Can, 이날치와 실반 에소",
+   "channelId": "UCat--P6c-FHwYHRXWZCzclA",
+   "channel": "LEENALCHI",
+   "published": "2026-12-30T13:56:09+00:00",
+   "instruments": [],
+   "genres": [
+    "changjak"
+   ],
+   "moods": [
+    "실험적인"
+   ],
+   "form": "밴드",
+   "kind": "뮤직비디오",
+   "note": null,
+   "pick": false
+  },
+  {
+   "id": "iodA9ooQ1qs",
+   "title": "[Official MV] 이날치 Leenalchi - 떴다 저 가마귀 Here Comes That Crow",
+   "edit": "떴다 저 가마귀",
+   "channelId": "UCat--P6c-FHwYHRXWZCzclA",
+   "channel": "LEENALCHI",
+   "published": "2026-04-21T09:00:55+00:00",
+   "instruments": [],
+   "genres": [
+    "changjak",
+    "pansori"
+   ],
+   "moods": [
+    "흥겨운"
+   ],
+   "form": "밴드",
+   "kind": "뮤직비디오",
+   "note": "판소리 어법을 베이스와 드럼 위에 얹은 이날치의 곡입니다.",
+   "pick": true
+  },
+  {
+   "id": "sJxrnQ1_UiI",
+   "title": "[Live at The Getty] 이날치 LEENALCHI - Crying Softshell Turtle 별주부가 울며 여짜오되",
+   "edit": "별주부가 울며 여짜오되, 게티 센터 실황",
+   "channelId": "UCat--P6c-FHwYHRXWZCzclA",
+   "channel": "LEENALCHI",
+   "published": "2026-08-06T13:03:41+00:00",
+   "instruments": [],
+   "genres": [
+    "changjak",
+    "pansori"
+   ],
+   "moods": [
+    "힘찬"
+   ],
+   "form": "밴드",
+   "kind": "공연 실황",
+   "note": "수궁가의 별주부가 밴드와 함께 무대에 섭니다.",
+   "pick": true
+  },
+  {
+   "id": "xeUfXGswS9U",
+   "title": "[Live Video] 이날치 Leenalchi - 화초장 하나를 얻었다 I Found a Painted Chest",
+   "edit": "화초장 하나를 얻었다",
+   "channelId": "UCat--P6c-FHwYHRXWZCzclA",
+   "channel": "LEENALCHI",
+   "published": "2026-01-16T10:00:09+00:00",
+   "instruments": [],
+   "genres": [
+    "changjak",
+    "pansori"
+   ],
+   "moods": [
+    "흥겨운"
+   ],
+   "form": "밴드",
+   "kind": "공연 실황",
+   "note": "흥보가의 화초장 대목에서 나온 노래입니다.",
+   "pick": false
+  },
+  {
+   "id": "VklBiKpbhvU",
+   "title": "해파리 HAEPAARY | 태평가 Taepyeongga [official MV]",
+   "edit": "태평가",
+   "channelId": "UC8sQN8QJqGQ7zTef_pf27uA",
+   "channel": "HAEPAARY",
+   "published": "2024-12-27T03:00:31+00:00",
+   "instruments": [],
+   "genres": [
+    "changjak",
+    "jeongga"
+   ],
+   "moods": [
+    "고요한",
+    "실험적인"
+   ],
+   "form": "밴드",
+   "kind": "뮤직비디오",
+   "note": null,
+   "pick": false
+  },
+  {
+   "id": "vSHZ2XfLGPk",
+   "title": "해파리 HAEPAARY | 소란스 Sorans [official MV]",
+   "edit": "소란스",
+   "channelId": "UC8sQN8QJqGQ7zTef_pf27uA",
+   "channel": "HAEPAARY",
+   "published": "2024-08-06T03:00:39+00:00",
+   "instruments": [],
+   "genres": [
+    "changjak"
+   ],
+   "moods": [
+    "실험적인"
+   ],
+   "form": "밴드",
+   "kind": "뮤직비디오",
+   "note": null,
+   "pick": false
+  },
+  {
+   "id": "EvYB9xtGCTc",
+   "title": "해파리 HAEPAARY | 철변두-송신 A Sendoff for Ancestor Spirits [official MV]",
+   "edit": "철변두, 송신",
+   "channelId": "UC8sQN8QJqGQ7zTef_pf27uA",
+   "channel": "HAEPAARY",
+   "published": "2021-03-12T08:08:29+00:00",
+   "instruments": [],
+   "genres": [
+    "changjak",
+    "jeongak"
+   ],
+   "moods": [
+    "실험적인"
+   ],
+   "form": "밴드",
+   "kind": "뮤직비디오",
+   "note": "종묘제례악의 마지막 순서 이름을 그대로 쓴 전자음악입니다.",
+   "pick": true
+  },
+  {
+   "id": "SckrLSJO2oU",
+   "title": "해파리 HAEPAARY | 반너머 Beyond a Life of &$!#% [official MV]",
+   "edit": "반너머",
+   "channelId": "UC8sQN8QJqGQ7zTef_pf27uA",
+   "channel": "HAEPAARY",
+   "published": "2021-03-16T03:00:04+00:00",
+   "instruments": [],
+   "genres": [
+    "changjak",
+    "jeongga"
+   ],
+   "moods": [
+    "실험적인"
+   ],
+   "form": "밴드",
+   "kind": "뮤직비디오",
+   "note": null,
+   "pick": false
+  },
+  {
+   "id": "5scdmhg5HCs",
+   "title": "해파리 HAEPAARY | 경포대로 가서 go to gpd and then",
+   "edit": "경포대로 가서",
+   "channelId": "UC8sQN8QJqGQ7zTef_pf27uA",
+   "channel": "HAEPAARY",
+   "published": "2021-09-30T06:19:22+00:00",
+   "instruments": [],
+   "genres": [
+    "changjak"
+   ],
+   "moods": [
+    "실험적인"
+   ],
+   "form": "밴드",
+   "kind": "뮤직비디오",
+   "note": null,
+   "pick": false
+  },
+  {
+   "id": "d-A7hzkLCzY",
+   "title": "[조명하다_Spotlight] 창작악단 \"선지우(Sun Ji Woo)\" - 창공(Chang-Gong)",
+   "edit": "해금과 피아노를 위한 창공, 선지우",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2025-07-14T01:01:51+00:00",
+   "instruments": [
+    "haegeum"
+   ],
+   "genres": [
+    "changjak"
+   ],
+   "moods": [],
+   "form": "중주",
+   "kind": "스튜디오 연주",
+   "note": "김영상이 쓴 해금 협주곡을 해금과 피아노로 다시 편곡했습니다.",
+   "pick": false
+  },
+  {
+   "id": "XruOsDEhlkg",
+   "title": "[조명하다_Spotlight] 정악단 \"김소연(Kim So Yeon)\" - 거문고 독주 웃도드리(Geomungo solo 'Utdodeuri')",
+   "edit": "거문고 독주 웃도드리, 김소연",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2025-07-14T01:00:34+00:00",
+   "instruments": [
+    "geomungo"
+   ],
+   "genres": [
+    "jeongak"
+   ],
+   "moods": [
+    "고요한"
+   ],
+   "form": "독주",
+   "kind": "스튜디오 연주",
+   "note": "6박 도드리장단의 풍류 음악을 거문고 하나로 듣습니다.",
+   "pick": true
+  },
+  {
+   "id": "RwmmYC2YS8I",
+   "title": "[조명하다_Spotlight] 민속악단 \"신원섭(Shin Won Seob)\" - 적벽가 고법('Jeokbyeokga' for Buk Playing)",
+   "edit": "적벽가 고법, 신원섭",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2025-07-14T01:01:03+00:00",
+   "instruments": [
+    "buk"
+   ],
+   "genres": [
+    "pansori"
+   ],
+   "moods": [
+    "힘찬"
+   ],
+   "form": "타악",
+   "kind": "스튜디오 연주",
+   "note": "소리꾼 곁의 북에 초점을 맞춘 영상입니다.",
+   "pick": true
+  },
+  {
+   "id": "dfppK7N6Dsw",
+   "title": "[조명하다_spotlight] 민속악단 \"성슬기(Sung Seulgi) -  〈경기민요연곡(Gyeonggi folk songs)〉\"",
+   "edit": "경기민요연곡, 성슬기",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2024-02-22T01:00:30+00:00",
+   "instruments": [
+    "gayageum",
+    "piri",
+    "haegeum"
+   ],
+   "genres": [
+    "minyo"
+   ],
+   "moods": [
+    "흥겨운"
+   ],
+   "form": "노래",
+   "kind": "스튜디오 연주",
+   "note": "노랫가락, 양류가, 베틀가, 창부타령을 이어 부릅니다.",
+   "pick": true
+  },
+  {
+   "id": "ridV1kX3yH0",
+   "title": "[조명하다_spotlight] 무용단 \"오솔비(Oh Solbee)\" - 〈춘앵전 Chunaengjeon (Dance of Spring Nightingale)〉",
+   "edit": "춘앵전, 오솔비",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2024-02-22T01:00:25+00:00",
+   "instruments": [],
+   "genres": [
+    "jeongak"
+   ],
+   "moods": [
+    "고요한"
+   ],
+   "form": "춤",
+   "kind": "스튜디오 연주",
+   "note": "화문석 한 장 위에서 혼자 추는 궁중무용입니다.",
+   "pick": false
+  },
+  {
+   "id": "tQHs0ry7X1c",
+   "title": "[2023 일이관지(一以貫之) 공연실황] 3/16(목) 김해숙 X 김영길 (NGC Concert: 'Irigwanji' by Kim Haesuk & Kim Yeonggil)",
+   "edit": "김해숙 가야금, 김영길 아쟁",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2023-07-11T05:08:32+00:00",
+   "instruments": [
+    "gayageum",
+    "ajaeng"
+   ],
+   "genres": [
+    "sanjo",
+    "sinawi"
+   ],
+   "moods": [
+    "깊은"
+   ],
+   "form": "독주",
+   "kind": "공연 실황",
+   "note": "최옥삼류 가야금산조, 대아쟁으로 켠 박종선류 아쟁산조, 마지막은 푸너리와 시나위입니다.",
+   "pick": true
+  },
+  {
+   "id": "n9q35ZS-5FQ",
+   "title": "[2023 일이관지(一以貫之) 공연실황] 3/21(화) 정대석 X 강은일 (NGC Concert: 'Irigwanji' by Jeong Daeseok & Kang Eunil)",
+   "edit": "정대석 거문고, 강은일 해금",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2023-07-11T05:08:39+00:00",
+   "instruments": [
+    "geomungo",
+    "haegeum"
+   ],
+   "genres": [
+    "sanjo"
+   ],
+   "moods": [
+    "깊은"
+   ],
+   "form": "독주",
+   "kind": "공연 실황",
+   "note": "정대석제 거문고산조와 한범수류 해금산조, 그리고 즉흥별곡이 이어집니다.",
+   "pick": true
+  },
+  {
+   "id": "lDWKduXSfjE",
+   "title": "[2023 일이관지(一以貫之) 공연실황] 3/22(수) 이생강 X 이종대 X 이태백 (Lee Saenggang & Lee Jongdae & Lee Taebaek)",
+   "edit": "이생강 대금, 이종대 피리, 이태백 아쟁",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2023-07-11T05:08:54+00:00",
+   "instruments": [
+    "daegeum",
+    "piri",
+    "ajaeng"
+   ],
+   "genres": [
+    "sanjo"
+   ],
+   "moods": [
+    "깊은"
+   ],
+   "form": "독주",
+   "kind": "공연 실황",
+   "note": "이생강류 대금산조, 지영희제 이종대류 피리산조, 박종선제 이태백류 아쟁산조를 이어 듣습니다.",
+   "pick": true
+  },
+  {
+   "id": "ignsyB-7yq8",
+   "title": "[2023 일이관지(一以貫之) 공연실황] 3/23(목) 원장현 X 김성아 (NGC Concert: 'Irigwanji' by Won Janghyeon & Kim Seongah)",
+   "edit": "원장현 거문고와 대금, 김성아 해금",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2023-07-11T05:09:02+00:00",
+   "instruments": [
+    "geomungo",
+    "haegeum",
+    "daegeum"
+   ],
+   "genres": [
+    "sanjo",
+    "sinawi"
+   ],
+   "moods": [
+    "깊은"
+   ],
+   "form": "독주",
+   "kind": "공연 실황",
+   "note": "한갑득류 거문고산조, 서용석류 해금산조, 시나위로 이어집니다.",
+   "pick": true
+  },
+  {
+   "id": "XOK4vpnYizs",
+   "title": "[2023 일이관지(一以貫之) 공연실황] 3/15(수) 이영 X 최문진 (NGC Concert: 'Irigwanji' by Lee Yeong & Choi Munjin)",
+   "edit": "이영 피리, 최문진 가야금",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2023-07-11T05:08:26+00:00",
+   "instruments": [
+    "piri",
+    "gayageum"
+   ],
+   "genres": [
+    "sanjo"
+   ],
+   "moods": [
+    "깊은"
+   ],
+   "form": "독주",
+   "kind": "공연 실황",
+   "note": "서용석류 피리산조와 강태홍류 가야금산조입니다.",
+   "pick": false
+  },
+  {
+   "id": "Hjz1xPjO7oE",
+   "title": "[2023 일이관지(一以貫之) 공연실황] 4/18(화) 원완철 (NGC Concert: 'Irigwanji' by Won Wancheol)",
+   "edit": "원완철, 상령산에서 25현 가야금과의 이중주까지",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2023-07-11T05:09:07+00:00",
+   "instruments": [
+    "daegeum",
+    "geomungo",
+    "gayageum",
+    "piri"
+   ],
+   "genres": [
+    "jeongak",
+    "changjak"
+   ],
+   "moods": [
+    "깊은"
+   ],
+   "form": "중주",
+   "kind": "공연 실황",
+   "note": "상령산과 청성자진한잎으로 열고, 대금과 25현 가야금의 창작 이중주로 넘어갑니다.",
+   "pick": false
+  },
+  {
+   "id": "HEbtTeltESE",
+   "title": "[2023 일이관지(一以貫之) 공연실황 녹화] 5/16(화) 박방금 X 유영애",
+   "edit": "박방금과 유영애, 두 바디의 흥보가",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2023-11-20T07:08:43+00:00",
+   "instruments": [
+    "buk"
+   ],
+   "genres": [
+    "pansori"
+   ],
+   "moods": [
+    "깊은"
+   ],
+   "form": "노래",
+   "kind": "공연 실황",
+   "note": "같은 흥보가를 박녹주제와 박초월제로 나란히 듣습니다.",
+   "pick": true
+  },
+  {
+   "id": "YZ_11hJ_R2c",
+   "title": "[2023 일이관지(一以貫之) 공연실황] 5/18(목) 왕기석 X 왕기철",
+   "edit": "왕기석과 왕기철, 수궁가와 흥보가",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2023-11-20T07:09:14+00:00",
+   "instruments": [
+    "buk"
+   ],
+   "genres": [
+    "pansori",
+    "minyo"
+   ],
+   "moods": [
+    "힘찬"
+   ],
+   "form": "노래",
+   "kind": "공연 실황",
+   "note": "수궁가의 범 내려온다 대목과 흥보가의 박타령, 마지막에는 입체창 화초장타령이 있습니다.",
+   "pick": true
+  },
+  {
+   "id": "XSegES4G8_4",
+   "title": "[2023 일이관지(一以貫之) 공연실황] 5/23(화) 장문희 X 송재영",
+   "edit": "장문희와 송재영, 춘향가에서 적벽가까지",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2023-11-20T07:09:30+00:00",
+   "instruments": [
+    "buk"
+   ],
+   "genres": [
+    "pansori"
+   ],
+   "moods": [
+    "깊은"
+   ],
+   "form": "노래",
+   "kind": "공연 실황",
+   "note": "동초제 춘향가의 십장가와 옥중가, 박봉술제 적벽가의 적벽대전이 이어집니다.",
+   "pick": false
+  },
+  {
+   "id": "BpOCELsEXoI",
+   "title": "(6/13-6/14) 〈연주자 그리고 작곡가〉 - 장구 협주곡 〈NOMAD〉(작곡·협연_민영치)",
+   "edit": "장구 협주곡 NOMAD, 민영치",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2024-06-03T07:00:11+00:00",
+   "instruments": [
+    "janggu"
+   ],
+   "genres": [
+    "changjak"
+   ],
+   "moods": [
+    "힘찬"
+   ],
+   "form": "협주",
+   "kind": "공연 실황",
+   "note": "반주하던 장구가 관현악 앞에 섭니다.",
+   "pick": true
+  },
+  {
+   "id": "GJuHKemYcLk",
+   "title": "(6/13-6/14) 〈연주자 그리고 작곡가〉 - 씻김을 주제로 한 대금 협주곡 죽혼(작곡·협연_서정미)",
+   "edit": "대금 협주곡 죽혼, 서정미",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2024-06-04T10:01:47+00:00",
+   "instruments": [
+    "daegeum"
+   ],
+   "genres": [
+    "changjak",
+    "sinawi"
+   ],
+   "moods": [
+    "깊은"
+   ],
+   "form": "협주",
+   "kind": "공연 실황",
+   "note": "진도씻김굿의 길닦음을 주제로, 산조의 순서를 따라 쓴 협주곡입니다.",
+   "pick": true
+  },
+  {
+   "id": "atJnKCrxrws",
+   "title": "(6/13-6/14)〈연주자 그리고 작곡가〉 - 거문고 협주곡 \"향류 鄕流\" (작곡·협연_이선희)",
+   "edit": "거문고 협주곡 향류, 이선희",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2024-06-06T07:00:00+00:00",
+   "instruments": [
+    "geomungo"
+   ],
+   "genres": [
+    "changjak"
+   ],
+   "moods": [
+    "힘찬"
+   ],
+   "form": "협주",
+   "kind": "공연 실황",
+   "note": "대풍류의 구조를 바탕으로 쓴 거문고 협주곡입니다.",
+   "pick": false
+  },
+  {
+   "id": "VuAgR8w_154",
+   "title": "(6/13-6/14)〈연주자 그리고 작곡가〉 - 해금 협주곡 몽•양 夢•陽 Celestial Dream(작곡·협연_여수연)",
+   "edit": "해금 협주곡 몽·양, 여수연",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2024-06-05T07:00:24+00:00",
+   "instruments": [
+    "haegeum"
+   ],
+   "genres": [
+    "changjak"
+   ],
+   "moods": [
+    "깊은"
+   ],
+   "form": "협주",
+   "kind": "공연 실황",
+   "note": null,
+   "pick": true
+  },
+  {
+   "id": "oULTIk_t1mg",
+   "title": "(6/13-6/14)〈연주자 그리고 작곡가〉 - 소금 협주곡 2번 \"Born Von 本\"(작곡·협연_이영섭)",
+   "edit": "소금 협주곡 2번 Born Von 本, 이영섭",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2024-06-07T07:00:32+00:00",
+   "instruments": [
+    "sogeum"
+   ],
+   "genres": [
+    "changjak"
+   ],
+   "moods": [
+    "힘찬"
+   ],
+   "form": "협주",
+   "kind": "공연 실황",
+   "note": "종묘제례악과 동해안별신굿, 원래 소금이 없던 두 음악에서 출발했습니다.",
+   "pick": false
+  },
+  {
+   "id": "-Z7WM5oHNBM",
+   "title": "[K-Maestro] 판소리,꽃같은 삶들의 잔치화연(花宴) - PANSORIFeast of life overwhelmed withjoy and sorrow, like flowers",
+   "edit": "판소리, 꽃같은 삶들의 잔치",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2022-04-01T01:00:00+00:00",
+   "instruments": [],
+   "genres": [
+    "pansori"
+   ],
+   "moods": [],
+   "form": "노래",
+   "kind": "악기 이야기",
+   "note": null,
+   "pick": false
+  },
+  {
+   "id": "3gvH-fN55Iw",
+   "title": "[K-Maestro] 가곡,중정한 마음의 선비가 되어풍류(風流) - GAGOKBeing a virtuous scholar withimpartial, unbiased mind",
+   "edit": "가곡, 중정한 마음의 선비가 되어",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2022-04-01T01:00:01+00:00",
+   "instruments": [],
+   "genres": [
+    "jeongga"
+   ],
+   "moods": [
+    "고요한"
+   ],
+   "form": "노래",
+   "kind": "악기 이야기",
+   "note": null,
+   "pick": false
+  },
+  {
+   "id": "sTDvnknwUHM",
+   "title": "[K-Maestro] 산조, 허튼가락, 허튼공예파동(波動) - SANJOScattered melodies,Scattered crafts",
+   "edit": "산조, 허튼가락",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2022-04-01T01:00:11+00:00",
+   "instruments": [],
+   "genres": [
+    "sanjo"
+   ],
+   "moods": [
+    "깊은"
+   ],
+   "form": null,
+   "kind": "악기 이야기",
+   "note": null,
+   "pick": false
+  },
+  {
+   "id": "MUA-d54v8yM",
+   "title": "[The Selections of 2024 Gugak Artist Lab] #15. 더문화로움 – 삼도사물놀이의 기악화 : 꽃, 화 (Samdosamulnori’s Flower)",
+   "edit": "삼도사물놀이의 기악화 : 꽃, 화, 더문화로움",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2024-12-12T05:02:00+00:00",
+   "instruments": [],
+   "genres": [
+    "changjak",
+    "pungmul"
+   ],
+   "moods": [
+    "흥겨운"
+   ],
+   "form": "중주",
+   "kind": "스튜디오 연주",
+   "note": null,
+   "pick": false
+  },
+  {
+   "id": "7dK4GncmZJM",
+   "title": "[The Selections of 2024 Gugak Artist Lab] #14. 황정현–독주 징과 방석을 위한 '짓 Ⅲ' (‘Jit Ⅲ’ )",
+   "edit": "징과 방석을 위한 짓 Ⅲ, 황정현",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2024-12-12T05:01:00+00:00",
+   "instruments": [
+    "jing"
+   ],
+   "genres": [
+    "changjak"
+   ],
+   "moods": [
+    "실험적인"
+   ],
+   "form": "독주",
+   "kind": "스튜디오 연주",
+   "note": "장단의 마디를 짚던 징을 혼자 무대에 세운 독주곡입니다.",
+   "pick": true
+  },
+  {
+   "id": "6qkeysAZUrc",
+   "title": "[The Selections of 2024 Gugak Artist Lab] #13. 트리거 – 포레스트 미메시스 (Forest Mimesis)",
+   "edit": "포레스트 미메시스, 트리거",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2024-12-23T05:23:42+00:00",
+   "instruments": [
+    "gayageum"
+   ],
+   "genres": [
+    "changjak"
+   ],
+   "moods": [
+    "실험적인"
+   ],
+   "form": "중주",
+   "kind": "스튜디오 연주",
+   "note": "가야금과 철현금으로 숲의 소리를 그립니다.",
+   "pick": false
+  },
+  {
+   "id": "mgqU1AikZMY",
+   "title": "[The Selections of 2024 Gugak Artist Lab] #11. 이은희X박혜린 – 좋다마다 놀아나보자 (Let’s Have Fun Together)",
+   "edit": "좋다마다 놀아나보자, 이은희와 박혜린",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2024-12-23T05:23:34+00:00",
+   "instruments": [],
+   "genres": [
+    "changjak",
+    "minyo"
+   ],
+   "moods": [
+    "흥겨운"
+   ],
+   "form": null,
+   "kind": "스튜디오 연주",
+   "note": "신민요 임이 그리워에서 출발한 곡입니다.",
+   "pick": false
+  },
+  {
+   "id": "UXM5FnSeVNQ",
+   "title": "[The Selections of 2024 Gugak Artist Lab] #20. 윤세연 – 청춘신별굿",
+   "edit": "청춘신별굿, 윤세연",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2024-12-13T05:03:00+00:00",
+   "instruments": [],
+   "genres": [
+    "changjak",
+    "minyo"
+   ],
+   "moods": [
+    "흥겨운"
+   ],
+   "form": null,
+   "kind": "스튜디오 연주",
+   "note": "경기민요 청춘가를 굿의 형식으로 다시 풀었습니다.",
+   "pick": false
+  },
+  {
+   "id": "taHbhP_hytA",
+   "title": "[The Selections of 2024 Gugak Artist Lab] #19. 케이소리 – 홀로아리랑 (Arirang Alone)",
+   "edit": "홀로아리랑, 케이소리",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2024-12-13T05:02:00+00:00",
+   "instruments": [],
+   "genres": [
+    "changjak"
+   ],
+   "moods": [],
+   "form": "노래",
+   "kind": "스튜디오 연주",
+   "note": "정가와 판소리, 서로 다른 두 창법이 한 노래에 섭니다.",
+   "pick": false
+  },
+  {
+   "id": "c-rGxocCHPg",
+   "title": "[The Selections of 2024 Gugak Artist Lab] #10. From310 – 어슷 (Eoseut)",
+   "edit": "어슷, From310",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2024-12-11T05:01:00+00:00",
+   "instruments": [
+    "haegeum"
+   ],
+   "genres": [
+    "changjak"
+   ],
+   "moods": [
+    "실험적인"
+   ],
+   "form": "중주",
+   "kind": "스튜디오 연주",
+   "note": "칠채장단의 어긋난 박에서 출발해 해금에 이펙터를 걸었습니다.",
+   "pick": true
+  },
+  {
+   "id": "oIQo8kakZxI",
+   "title": "[The Selections of 2024 Gugak Artist Lab] #12. 고담 – 새벽, 바다, 불빛 (Dawn, Sea, Light)",
+   "edit": "새벽, 바다, 불빛, 고담",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2024-12-11T05:03:00+00:00",
+   "instruments": [],
+   "genres": [
+    "changjak"
+   ],
+   "moods": [
+    "고요한"
+   ],
+   "form": "중주",
+   "kind": "스튜디오 연주",
+   "note": null,
+   "pick": false
+  },
+  {
+   "id": "IGfKx4Jo3jE",
+   "title": "[Playlist] 요즘 국악 분위기 무슨 일인데!? 💕 | 🍀느좋 인디느낌🍀 국악 플레이리스트",
+   "edit": "요즘 국악 모음",
+   "channelId": "UCaBwNyKKjDaYIzS8dhyaXBA",
+   "channel": "국악방송 TV (Gugak Broadcasting System: TV)",
+   "published": "2025-09-28T00:00:00+00:00",
+   "instruments": [],
+   "genres": [
+    "changjak"
+   ],
+   "moods": [
+    "따뜻한"
+   ],
+   "form": null,
+   "kind": "방송",
+   "note": "국악방송이 고른 요즘 국악을 이어서 틉니다.",
+   "pick": false
+  },
+  {
+   "id": "3OvSo4l78Vc",
+   "title": "[Playlist] 가을을 맞이하며, 몰입감 최상 국악 연주곡 | 한옥 카페에서 같이 공부해요",
+   "edit": "몰입해서 듣는 국악 연주곡",
+   "channelId": "UCaBwNyKKjDaYIzS8dhyaXBA",
+   "channel": "국악방송 TV (Gugak Broadcasting System: TV)",
+   "published": "2025-09-15T00:00:00+00:00",
+   "instruments": [],
+   "genres": [
+    "changjak"
+   ],
+   "moods": [
+    "고요한"
+   ],
+   "form": null,
+   "kind": "방송",
+   "note": "일하거나 책을 읽을 때 틀어 두기 좋은 긴 모음입니다.",
+   "pick": false
+  },
+  {
+   "id": "grhSLCRmBuw",
+   "title": "[K-MUSIC Playlist] 2024년에는 부디, 비나리",
+   "edit": "비나리 모음",
+   "channelId": "UCaBwNyKKjDaYIzS8dhyaXBA",
+   "channel": "국악방송 TV (Gugak Broadcasting System: TV)",
+   "published": "2023-12-29T00:00:00+00:00",
+   "instruments": [],
+   "genres": [
+    "sinawi",
+    "pungmul"
+   ],
+   "moods": [
+    "깊은"
+   ],
+   "form": "노래",
+   "kind": "방송",
+   "note": "한 해의 안녕을 비는 소리, 비나리를 모았습니다.",
+   "pick": true
+  },
+  {
+   "id": "J3F8jLbxUpI",
+   "title": "[K-MUSIC Playlist] 이태백과 남도음악",
+   "edit": "이태백과 남도음악",
+   "channelId": "UCaBwNyKKjDaYIzS8dhyaXBA",
+   "channel": "국악방송 TV (Gugak Broadcasting System: TV)",
+   "published": "2023-12-22T00:00:00+00:00",
+   "instruments": [
+    "ajaeng"
+   ],
+   "genres": [],
+   "moods": [
+    "깊은"
+   ],
+   "form": null,
+   "kind": "방송",
+   "note": null,
+   "pick": false
+  },
+  {
+   "id": "J25NlkobSyU",
+   "title": "[K-MUSIC Playlist] 미산제 수궁가 눈대목",
+   "edit": "미산제 수궁가 눈대목",
+   "channelId": "UCaBwNyKKjDaYIzS8dhyaXBA",
+   "channel": "국악방송 TV (Gugak Broadcasting System: TV)",
+   "published": "2023-12-15T00:00:00+00:00",
+   "instruments": [
+    "buk"
+   ],
+   "genres": [
+    "pansori"
+   ],
+   "moods": [],
+   "form": "노래",
+   "kind": "방송",
+   "note": null,
+   "pick": false
+  },
+  {
+   "id": "LimebKAFLAg",
+   "title": "[K-MUSIC Playlist] 같지만 다르게, 논산두레풍장",
+   "edit": "논산두레풍장",
+   "channelId": "UCaBwNyKKjDaYIzS8dhyaXBA",
+   "channel": "국악방송 TV (Gugak Broadcasting System: TV)",
+   "published": "2023-12-08T00:00:00+00:00",
+   "instruments": [
+    "kkwaenggwari",
+    "jing",
+    "janggu",
+    "buk"
+   ],
+   "genres": [
+    "pungmul"
+   ],
+   "moods": [
+    "흥겨운"
+   ],
+   "form": "타악",
+   "kind": "방송",
+   "note": null,
+   "pick": false
+  },
+  {
+   "id": "gXXpQVu2g_0",
+   "title": "[K-MUSIC Playlist] 김천의 금릉빗낸농악 한마당",
+   "edit": "김천 금릉빗내농악 한마당",
+   "channelId": "UCaBwNyKKjDaYIzS8dhyaXBA",
+   "channel": "국악방송 TV (Gugak Broadcasting System: TV)",
+   "published": "2023-12-01T00:00:00+00:00",
+   "instruments": [
+    "kkwaenggwari",
+    "jing",
+    "janggu",
+    "buk"
+   ],
+   "genres": [
+    "pungmul"
+   ],
+   "moods": [
+    "흥겨운",
+    "힘찬"
+   ],
+   "form": "타악",
+   "kind": "방송",
+   "note": "김천에서 이어 온 농악 한마당입니다.",
+   "pick": true
+  },
+  {
+   "id": "421nkEhB8jk",
+   "title": "[K-MUSIC Playlist] 가야금 병창의 뿌리와 줄기 2 [황승옥의 가야금 병창]",
+   "edit": "황승옥의 가야금 병창",
+   "channelId": "UCaBwNyKKjDaYIzS8dhyaXBA",
+   "channel": "국악방송 TV (Gugak Broadcasting System: TV)",
+   "published": "2023-11-24T00:00:00+00:00",
+   "instruments": [
+    "gayageum"
+   ],
+   "genres": [],
+   "moods": [
+    "흥겨운"
+   ],
+   "form": "병창",
+   "kind": "방송",
+   "note": null,
+   "pick": false
+  },
+  {
+   "id": "nUgoi7a83QQ",
+   "title": "[K-MUSIC Playlist] 대금과 철현금 두 명인의 만남",
+   "edit": "대금과 철현금, 두 명인의 만남",
+   "channelId": "UCaBwNyKKjDaYIzS8dhyaXBA",
+   "channel": "국악방송 TV (Gugak Broadcasting System: TV)",
+   "published": "2023-11-12T00:00:00+00:00",
+   "instruments": [
+    "daegeum"
+   ],
+   "genres": [],
+   "moods": [
+    "깊은"
+   ],
+   "form": null,
+   "kind": "방송",
+   "note": null,
+   "pick": false
+  },
+  {
+   "id": "q4I4BaId_MU",
+   "title": "[K-MUSIC Playlist] 1950년대, 대구에서 꽃피운 풍류 (대구향제줄풍류)",
+   "edit": "대구향제줄풍류",
+   "channelId": "UCaBwNyKKjDaYIzS8dhyaXBA",
+   "channel": "국악방송 TV (Gugak Broadcasting System: TV)",
+   "published": "2023-11-03T00:00:00+00:00",
+   "instruments": [],
+   "genres": [
+    "jeongak"
+   ],
+   "moods": [
+    "고요한"
+   ],
+   "form": "합주",
+   "kind": "방송",
+   "note": "1950년대 대구에서 이어진 풍류방 음악입니다.",
+   "pick": true
+  },
+  {
+   "id": "RBm5T3YTkyk",
+   "title": "[K-MUSIC Playlist] 경기 12잡가 모아듣기",
+   "edit": "경기 12잡가 모아듣기",
+   "channelId": "UCaBwNyKKjDaYIzS8dhyaXBA",
+   "channel": "국악방송 TV (Gugak Broadcasting System: TV)",
+   "published": "2023-10-20T00:00:00+00:00",
+   "instruments": [],
+   "genres": [
+    "minyo"
+   ],
+   "moods": [],
+   "form": "노래",
+   "kind": "방송",
+   "note": null,
+   "pick": true
+  },
+  {
+   "id": "ufDedDggbhA",
+   "title": "[K-MUSIC Playlist] 거문고 중광지곡과 산조 [허익수 거문고]",
+   "edit": "거문고 중광지곡과 산조, 허익수",
+   "channelId": "UCaBwNyKKjDaYIzS8dhyaXBA",
+   "channel": "국악방송 TV (Gugak Broadcasting System: TV)",
+   "published": "2023-10-06T00:00:00+00:00",
+   "instruments": [
+    "geomungo"
+   ],
+   "genres": [
+    "jeongak",
+    "sanjo"
+   ],
+   "moods": [
+    "깊은"
+   ],
+   "form": "독주",
+   "kind": "방송",
+   "note": "같은 악기로 정악과 산조를 이어 듣습니다.",
+   "pick": false
+  },
+  {
+   "id": "BwaFW95R1_I",
+   "title": "[K-MUSIC Playlist] 바다, 소리, 바람. 진도다시래기",
+   "edit": "진도다시래기",
+   "channelId": "UCaBwNyKKjDaYIzS8dhyaXBA",
+   "channel": "국악방송 TV (Gugak Broadcasting System: TV)",
+   "published": "2023-10-27T00:00:00+00:00",
+   "instruments": [],
+   "genres": [
+    "sinawi"
+   ],
+   "moods": [
+    "깊은"
+   ],
+   "form": null,
+   "kind": "방송",
+   "note": null,
+   "pick": false
+  },
+  {
+   "id": "Qt7t-6pJ0SQ",
+   "title": "[영재한음회🐤] 정가단 아리 - 엮음지름시조 '푸른 산중하에'",
+   "edit": "엮음지름시조 푸른 산중하에, 정가단 아리",
+   "channelId": "UCaBwNyKKjDaYIzS8dhyaXBA",
+   "channel": "국악방송 TV (Gugak Broadcasting System: TV)",
+   "published": "2022-07-09T00:00:00+00:00",
+   "instruments": [],
+   "genres": [
+    "jeongga"
+   ],
+   "moods": [
+    "고요한"
+   ],
+   "form": "노래",
+   "kind": "방송",
+   "note": "어린 소리꾼들이 함께 부르는 시조입니다.",
+   "pick": true
+  },
+  {
+   "id": "dGWdnT5oCOw",
+   "title": "[랜선타고 설설설] #4. 2/14(일) 오후 3시 \"한불수교 130주년 기념 공연 〈종묘제례악 in 파리〉\"",
+   "edit": "종묘제례악 in 파리",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2021-02-02T00:00:00+00:00",
+   "instruments": [],
+   "genres": [
+    "jeongak"
+   ],
+   "moods": [
+    "깊은"
+   ],
+   "form": "합주",
+   "kind": "공연 실황",
+   "note": "한불수교 130주년 기념 공연의 종묘제례악입니다.",
+   "pick": true
+  },
+  {
+   "id": "YxsSnvj7rlw",
+   "title": "〈2021 국립국악원 새해국악연 \"벽사진경辟邪進慶'〉_대취타 / 비나리 / 해령 / 처용무 / 구음시나위와 살풀이 / 대감놀이 / 아리랑환상곡 / 오케스트라 아시아를 위한 뱃노래",
+   "edit": "2021 새해국악연, 대취타에서 뱃노래까지",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2021-01-22T00:00:00+00:00",
+   "instruments": [
+    "taepyeongso"
+   ],
+   "genres": [
+    "jeongak",
+    "sinawi",
+    "changjak"
+   ],
+   "moods": [
+    "힘찬"
+   ],
+   "form": "합주",
+   "kind": "공연 실황",
+   "note": "대취타, 비나리, 처용무, 시나위가 한 무대에 이어집니다.",
+   "pick": true
+  },
+  {
+   "id": "YYKmAb6VDDA",
+   "title": "조용필 - 그 겨울의 찻집 Gayageum Cover🇰🇷 Full ver. | 도도애",
+   "edit": "그 겨울의 찻집 가야금 커버, 도도애",
+   "channelId": null,
+   "channel": "도도애",
+   "published": "2027-01-01T00:00:00+00:00",
+   "instruments": [
+    "gayageum"
+   ],
+   "genres": [
+    "changjak"
+   ],
+   "moods": [
+    "따뜻한"
+   ],
+   "form": "독주",
+   "kind": "스튜디오 연주",
+   "note": null,
+   "pick": false
+  },
+  {
+   "id": "XMzZPk3-NdM",
+   "title": "🎹피아노의 할아버지 격인 국악기가 있다고?!👴",
+   "edit": "채로 두드리는 줄, 양금",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2026-11-30T08:09:54+00:00",
+   "instruments": [
+    "yanggeum"
+   ],
+   "genres": [],
+   "moods": [],
+   "form": null,
+   "kind": "악기 이야기",
+   "note": "국립국악원이 양금의 소리와 내력을 짧게 소개합니다.",
+   "pick": false
+  },
+  {
+   "id": "2WRwpLql9A8",
+   "title": "[vlog] ✨창작악단 김보미👍 피리+태평소+생황 만능 피리연주 / 왓츠인마이 악기가방 / 악기 소개 / 필수품 / 악기 관리 팁",
+   "edit": "피리 연주자의 악기 가방, 김보미",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2021-02-27T00:00:00+00:00",
+   "instruments": [
+    "piri",
+    "taepyeongso",
+    "saenghwang"
+   ],
+   "genres": [],
+   "moods": [],
+   "form": null,
+   "kind": "악기 이야기",
+   "note": "피리와 태평소, 생황을 모두 부는 창작악단 단원이 악기를 꺼내 보입니다.",
+   "pick": false
+  },
+  {
+   "id": "IIn9Ejs95xM",
+   "title": "[2023 일이관지(一以貫之) 공연실황] 3/14(화) 김일륜 X 임재원 (NGC Concert: 'Irigwanji' by Kim Illyun & Lim Jaewon)",
+   "edit": "김일륜 가야금, 임재원 대금",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2023-07-11T05:08:15+00:00",
+   "instruments": [
+    "gayageum",
+    "daegeum"
+   ],
+   "genres": [
+    "sanjo",
+    "jeongak",
+    "changjak"
+   ],
+   "moods": [
+    "깊은"
+   ],
+   "form": "독주",
+   "kind": "공연 실황",
+   "note": "청성곡으로 시작해 신관용류 가야금산조, 한주환류 대금산조를 거쳐 박범훈의 메나리로 끝납니다.",
+   "pick": true
+  },
+  {
+   "id": "JtifaIkrg6k",
+   "title": "[2023 일이관지(一以貫之) 공연실황] 4/19(수) 이방실 (NGC Concert: 'Irigwanji' by Lee Bangsil)",
+   "edit": "이방실 거문고, 가즌회상",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2023-07-11T05:09:17+00:00",
+   "instruments": [
+    "geomungo",
+    "danso",
+    "piri"
+   ],
+   "genres": [
+    "jeongak"
+   ],
+   "moods": [
+    "고요한"
+   ],
+   "form": "중주",
+   "kind": "공연 실황",
+   "note": "상령산에서 우조가락도드리까지, 거문고와 단소, 피리가 가즌회상을 이어 갑니다.",
+   "pick": true
+  },
+  {
+   "id": "OBdxYmPeuP8",
+   "title": "[2023 일이관지(一以貫之) 공연실황] 4/25(화) 박치완 X 박영승 (NGC Concert: 'Irigwanji' by Park Chiwan & Park Yeongseung)",
+   "edit": "박치완 피리, 박영승 거문고",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2023-07-11T05:09:28+00:00",
+   "instruments": [
+    "piri",
+    "geomungo"
+   ],
+   "genres": [
+    "sanjo",
+    "jeongak"
+   ],
+   "moods": [
+    "깊은"
+   ],
+   "form": "독주",
+   "kind": "공연 실황",
+   "note": "상령산, 정재국류 피리산조, 한갑득류 거문고산조입니다.",
+   "pick": false
+  },
+  {
+   "id": "dIKHPXSEP6s",
+   "title": "[2023 일이관지(一以貫之) 공연실황] 4/26(수) 김정림 (NGC Concert: 'Irigwanji' by Kim Jeonglim)",
+   "edit": "김정림 해금, 지영희류 산조에서 육자배기까지",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2023-07-11T05:09:34+00:00",
+   "instruments": [
+    "haegeum"
+   ],
+   "genres": [
+    "sanjo",
+    "minyo"
+   ],
+   "moods": [
+    "깊은"
+   ],
+   "form": "독주",
+   "kind": "공연 실황",
+   "note": "지영희류 해금산조와 김정림의 허튼가락, 육자배기가 이어집니다.",
+   "pick": true
+  },
+  {
+   "id": "B5XURy0oxGQ",
+   "title": "2023 일이관지(一以貫之) 공연실황] 4/27(목) 고우석 X 김윤희 (NGC Concert: 'Irigwanji' by Ko Wuseok & Kim Yunhee)",
+   "edit": "고우석 피리, 김윤희 가야금",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2023-07-11T05:09:39+00:00",
+   "instruments": [
+    "piri",
+    "gayageum"
+   ],
+   "genres": [
+    "sanjo",
+    "jeongak"
+   ],
+   "moods": [
+    "깊은"
+   ],
+   "form": "독주",
+   "kind": "공연 실황",
+   "note": "상령산풀이, 김죽파류 가야금산조, 단회상으로 짜인 무대입니다.",
+   "pick": false
+  },
+  {
+   "id": "-XQwAPv5m-Y",
+   "title": "[2023 일이관지(一以貫之) 공연실황] 4/20(목) 이선희 (NGC Concert: 'Irigwanji' by Lee Seonhee)",
+   "edit": "이선희 거문고, 줄풍류에서 새 작품까지",
+   "channelId": "UCmN4xFSlmWw-_d2riM-ep0A",
+   "channel": "국립국악원 National Gugak Center",
+   "published": "2023-07-11T05:09:23+00:00",
+   "instruments": [
+    "geomungo"
+   ],
+   "genres": [
+    "sanjo",
+    "jeongak",
+    "changjak"
+   ],
+   "moods": [
+    "깊은"
+   ],
+   "form": "독주",
+   "kind": "공연 실황",
+   "note": "한갑득류 줄풍류와 2023년에 초연한 이선희류 거문고산조를 듣습니다.",
+   "pick": false
+  }
+ ],
+ "performances": [
+  {
+   "id": "39809",
+   "title": "토요명품",
+   "at": "2027-01-02T15:00:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "국립국악원",
+   "price": "A석 30,000원, B석 20,000원",
+   "note": "국립국악원이 토요일마다 여는 상설 공연입니다.",
+   "genres": [
+    "jeongak",
+    "minyo",
+    "sanjo"
+   ]
+  },
+  {
+   "id": "39811",
+   "title": "토요명품",
+   "at": "2027-01-09T15:00:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "국립국악원",
+   "price": "A석 30,000원, B석 20,000원",
+   "note": "국립국악원이 토요일마다 여는 상설 공연입니다.",
+   "genres": [
+    "jeongak",
+    "minyo",
+    "sanjo"
+   ]
+  },
+  {
+   "id": "404191",
+   "title": "소정 성창순 판소리 전통예술원 제5회 정기공연 〈소정가〉",
+   "at": "2027-01-14T19:00:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "(사)소정 성창순 판소리 전통예술원",
+   "price": "전석무료",
+   "note": null,
+   "instruments": [],
+   "genres": [
+    "pansori"
+   ]
+  },
+  {
+   "id": "39858",
+   "title": "토요명품",
+   "at": "2027-01-16T15:00:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "국립국악원",
+   "price": "A석 30,000원, B석 20,000원",
+   "note": "국립국악원이 토요일마다 여는 상설 공연입니다.",
+   "genres": [
+    "jeongak",
+    "minyo",
+    "sanjo"
+   ]
+  },
+  {
+   "id": "39860",
+   "title": "토요명품",
+   "at": "2027-01-23T15:00:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "국립국악원",
+   "price": "A석 30,000원, B석 20,000원",
+   "note": "국립국악원이 토요일마다 여는 상설 공연입니다.",
+   "genres": [
+    "jeongak",
+    "minyo",
+    "sanjo"
+   ]
+  },
+  {
+   "id": "40130",
+   "title": "日月, 노래하다",
+   "at": "2027-01-23T17:00:00+09:00",
+   "venue": "국립국악원 풍류사랑방",
+   "host": "현악앙상블 일월",
+   "price": "전석초대",
+   "note": "현악앙상블 일월의 무대입니다.",
+   "instruments": [],
+   "genres": []
+  },
+  {
+   "id": "40132",
+   "title": "평조회상, 긋고 뜯다, 그리고 스미다",
+   "at": "2027-01-24T17:00:00+09:00",
+   "venue": "국립국악원 풍류사랑방",
+   "host": "변종혁, 강효진",
+   "price": "전석초대",
+   "note": "해금 변종혁, 가야금 강효진의 평조회상입니다.",
+   "instruments": [
+    "haegeum",
+    "gayageum"
+   ],
+   "genres": [
+    "jeongak"
+   ]
+  },
+  {
+   "id": "39862",
+   "title": "토요명품",
+   "at": "2027-01-30T15:00:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "국립국악원",
+   "price": "A석 30,000원, B석 20,000원",
+   "note": "국립국악원이 토요일마다 여는 상설 공연입니다.",
+   "genres": [
+    "jeongak",
+    "minyo",
+    "sanjo"
+   ]
+  },
+  {
+   "id": "40042",
+   "title": "춤, 목멱에서 노닐다 Ⅴ",
+   "at": "2027-02-03T19:30:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [],
+   "genres": []
+  },
+  {
+   "id": "40044",
+   "title": "춤, 목멱에서 노닐다 Ⅴ",
+   "at": "2027-02-04T19:30:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [],
+   "genres": []
+  },
+  {
+   "id": "39864",
+   "title": "토요명품",
+   "at": "2027-02-06T15:00:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "국립국악원",
+   "price": null,
+   "note": "국립국악원이 토요일마다 여는 상설 공연입니다.",
+   "genres": [
+    "jeongak",
+    "minyo",
+    "sanjo"
+   ]
+  },
+  {
+   "id": "40136",
+   "title": "소리온 프로젝트 I : 화양연화",
+   "at": "2027-02-10T19:00:00+09:00",
+   "venue": "국립국악원 풍류사랑방",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [],
+   "genres": []
+  },
+  {
+   "id": "39866",
+   "title": "토요명품",
+   "at": "2027-02-13T15:00:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "국립국악원",
+   "price": null,
+   "note": "국립국악원이 토요일마다 여는 상설 공연입니다.",
+   "genres": [
+    "jeongak",
+    "minyo",
+    "sanjo"
+   ]
+  },
+  {
+   "id": "404201",
+   "title": "제4회 전효정 서도소리 발표회 '온음'",
+   "at": "2027-02-13T17:00:00+09:00",
+   "venue": "국립국악원 풍류사랑방",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [],
+   "genres": [
+    "minyo"
+   ]
+  },
+  {
+   "id": "39868",
+   "title": "토요명품",
+   "at": "2027-02-20T15:00:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "국립국악원",
+   "price": null,
+   "note": "국립국악원이 토요일마다 여는 상설 공연입니다.",
+   "genres": [
+    "jeongak",
+    "minyo",
+    "sanjo"
+   ]
+  },
+  {
+   "id": "40142",
+   "title": "제28회 2027 서울특별시무형유산 판소리고법 공개행사",
+   "at": "2027-02-20T17:00:00+09:00",
+   "venue": "국립국악원 풍류사랑방",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [
+    "buk"
+   ],
+   "genres": [
+    "pansori"
+   ]
+  },
+  {
+   "id": "40048",
+   "title": "지영희와 최태현의 음악세계",
+   "at": "2027-02-21T17:00:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [],
+   "genres": []
+  },
+  {
+   "id": "40144",
+   "title": "響 울림의 두 결",
+   "at": "2027-02-21T19:30:00+09:00",
+   "venue": "국립국악원 풍류사랑방",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [],
+   "genres": []
+  },
+  {
+   "id": "40050",
+   "title": "대금 앙상블 '사읻(S⋀Ιㄷ)' 제2회 정기연주회",
+   "at": "2027-02-25T19:30:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [
+    "daegeum"
+   ],
+   "genres": []
+  },
+  {
+   "id": "39870",
+   "title": "토요명품",
+   "at": "2027-02-27T15:00:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "국립국악원",
+   "price": null,
+   "note": "국립국악원이 토요일마다 여는 상설 공연입니다.",
+   "genres": [
+    "jeongak",
+    "minyo",
+    "sanjo"
+   ]
+  },
+  {
+   "id": "40052",
+   "title": "3.1절 기념, 김수미 作唱展 〈님의 침묵〉",
+   "at": "2027-03-02T19:30:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [],
+   "genres": [
+    "pansori"
+   ]
+  },
+  {
+   "id": "39876",
+   "title": "토요명품",
+   "at": "2027-03-06T15:00:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "국립국악원",
+   "price": null,
+   "note": "국립국악원이 토요일마다 여는 상설 공연입니다.",
+   "genres": [
+    "jeongak",
+    "minyo",
+    "sanjo"
+   ]
+  },
+  {
+   "id": "40054",
+   "title": "취타, 해금으로 행하다",
+   "at": "2027-03-07T17:00:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [
+    "haegeum"
+   ],
+   "genres": [
+    "jeongak"
+   ]
+  },
+  {
+   "id": "39878",
+   "title": "토요명품",
+   "at": "2027-03-13T15:00:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "국립국악원",
+   "price": null,
+   "note": "국립국악원이 토요일마다 여는 상설 공연입니다.",
+   "genres": [
+    "jeongak",
+    "minyo",
+    "sanjo"
+   ]
+  },
+  {
+   "id": "404211",
+   "title": "오롯, 한성권번 경서도잡가",
+   "at": "2027-03-14T17:00:00+09:00",
+   "venue": "국립국악원 풍류사랑방",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [],
+   "genres": [
+    "minyo"
+   ]
+  },
+  {
+   "id": "40148",
+   "title": "김진욱의 대금(演) - 정악풍류",
+   "at": "2027-03-17T19:30:00+09:00",
+   "venue": "국립국악원 풍류사랑방",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [
+    "daegeum"
+   ],
+   "genres": [
+    "jeongak"
+   ]
+  },
+  {
+   "id": "39880",
+   "title": "토요명품",
+   "at": "2027-03-20T15:00:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "국립국악원",
+   "price": null,
+   "note": "국립국악원이 토요일마다 여는 상설 공연입니다.",
+   "genres": [
+    "jeongak",
+    "minyo",
+    "sanjo"
+   ]
+  },
+  {
+   "id": "40056",
+   "title": "송가영 전통 독무전 〈I, DANCE〉",
+   "at": "2027-03-24T19:30:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [],
+   "genres": []
+  },
+  {
+   "id": "40058",
+   "title": "중앙가야금합주단",
+   "at": "2027-03-25T19:30:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [
+    "gayageum"
+   ],
+   "genres": []
+  },
+  {
+   "id": "39882",
+   "title": "토요명품",
+   "at": "2027-03-27T15:00:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "국립국악원",
+   "price": null,
+   "note": "국립국악원이 토요일마다 여는 상설 공연입니다.",
+   "genres": [
+    "jeongak",
+    "minyo",
+    "sanjo"
+   ]
+  },
+  {
+   "id": "40150",
+   "title": "제7회 김태은 가야금 독주회 「絃心(현심)」",
+   "at": "2027-03-30T19:30:00+09:00",
+   "venue": "국립국악원 풍류사랑방",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [
+    "gayageum"
+   ],
+   "genres": []
+  },
+  {
+   "id": "39884",
+   "title": "토요명품",
+   "at": "2027-04-03T15:00:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "국립국악원",
+   "price": null,
+   "note": "국립국악원이 토요일마다 여는 상설 공연입니다.",
+   "genres": [
+    "jeongak",
+    "minyo",
+    "sanjo"
+   ]
+  },
+  {
+   "id": "40152",
+   "title": "김서량의 개인공연_유수지결",
+   "at": "2027-04-04T16:00:00+09:00",
+   "venue": "국립국악원 풍류사랑방",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [],
+   "genres": []
+  },
+  {
+   "id": "40060",
+   "title": "국가무형유산 처용무 공개행사",
+   "at": "2027-04-04T17:00:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [],
+   "genres": [
+    "jeongak"
+   ]
+  },
+  {
+   "id": "40062",
+   "title": "제43회 월하문화재단 정기연주회",
+   "at": "2027-04-08T19:30:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [],
+   "genres": []
+  },
+  {
+   "id": "39886",
+   "title": "토요명품",
+   "at": "2027-04-10T15:00:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "국립국악원",
+   "price": null,
+   "note": "국립국악원이 토요일마다 여는 상설 공연입니다.",
+   "genres": [
+    "jeongak",
+    "minyo",
+    "sanjo"
+   ]
+  },
+  {
+   "id": "40154",
+   "title": "박범훈의 피리소리",
+   "at": "2027-04-11T17:00:00+09:00",
+   "venue": "국립국악원 풍류사랑방",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [
+    "piri"
+   ],
+   "genres": []
+  },
+  {
+   "id": "40156",
+   "title": "원완철 대금독주회 1",
+   "at": "2027-04-14T19:30:00+09:00",
+   "venue": "국립국악원 풍류사랑방",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [
+    "daegeum"
+   ],
+   "genres": []
+  },
+  {
+   "id": "40158",
+   "title": "원완철 대금독주회 2",
+   "at": "2027-04-15T19:30:00+09:00",
+   "venue": "국립국악원 풍류사랑방",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [
+    "daegeum"
+   ],
+   "genres": []
+  },
+  {
+   "id": "39888",
+   "title": "토요명품",
+   "at": "2027-04-17T15:00:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "국립국악원",
+   "price": null,
+   "note": "국립국악원이 토요일마다 여는 상설 공연입니다.",
+   "genres": [
+    "jeongak",
+    "minyo",
+    "sanjo"
+   ]
+  },
+  {
+   "id": "40160",
+   "title": "김주이 판소리 30주년 기념 「김세종제 춘향가」 완창",
+   "at": "2027-04-18T14:00:00+09:00",
+   "venue": "국립국악원 풍류사랑방",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [
+    "buk"
+   ],
+   "genres": [
+    "pansori"
+   ]
+  },
+  {
+   "id": "40064",
+   "title": "아시아琴교류회 제29회 정기연주회",
+   "at": "2027-04-18T17:00:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [],
+   "genres": []
+  },
+  {
+   "id": "39890",
+   "title": "토요명품",
+   "at": "2027-04-24T15:00:00+09:00",
+   "venue": "국립국악원 우면당",
+   "host": "국립국악원",
+   "price": null,
+   "note": "국립국악원이 토요일마다 여는 상설 공연입니다.",
+   "genres": [
+    "jeongak",
+    "minyo",
+    "sanjo"
+   ]
+  },
+  {
+   "id": "40162",
+   "title": "신민서 가야금 연주회",
+   "at": "2027-04-27T19:30:00+09:00",
+   "venue": "국립국악원 풍류사랑방",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [
+    "gayageum"
+   ],
+   "genres": []
+  },
+  {
+   "id": "40164",
+   "title": "윤도희 가야금 독주회 '성금연과 지영희의 가락을 잇다'",
+   "at": "2027-04-29T19:30:00+09:00",
+   "venue": "국립국악원 풍류사랑방",
+   "host": "주최는 공식 안내에서 확인",
+   "price": null,
+   "note": null,
+   "instruments": [
+    "gayageum"
+   ],
+   "genres": []
+  }
+ ],
+ "playlistGenres": {
+  "haegeum-ost-gayo": [
+   "changjak"
+  ],
+  "haegeum-originals": [
+   "changjak"
+  ],
+  "gayageum-covers": [
+   "changjak"
+  ],
+  "long-play-gugak": [
+   "sanjo",
+   "jeongak"
+  ]
+ }
+}

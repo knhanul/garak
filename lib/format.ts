@@ -15,3 +15,6 @@ export const euro = (w: string) => w + (batchim(w) && batchim(w) !== 8 ? '으로
 export const eul = (w: string) => w + (batchim(w) ? '을' : '를');
 export const eun = (w: string) => w + (batchim(w) ? '은' : '는');
 export const wa = (w: string) => w + (batchim(w) ? '과' : '와');
+const KST = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', ...o });
+const part = (d: Date, t: 'month' | 'day') => Number(KST({ [t]: 'numeric' }).formatToParts(d).find(p => p.type === t)!.value);
+export const kst = { month: (d: Date) => part(d, 'month'), day: (d: Date) => part(d, 'day'), week: (d: Date) => KST({ weekday: 'short' }).format(d), time: (d: Date) => KST({ hour: 'numeric', minute: '2-digit', hour12: true }).format(d).replace(':00', '시'), full: (d: Date) => KST({ month: 'long', day: 'numeric', weekday: 'long' }).format(d), ym: (d: Date) => KST({ year: 'numeric', month: '2-digit' }).formatToParts(d).filter(p => p.type !== 'literal').map(p => p.value).join('-').slice(0, 7), date: (d: Date) => KST({ year: 'numeric', month: 'long', day: 'numeric' }).format(d) };
