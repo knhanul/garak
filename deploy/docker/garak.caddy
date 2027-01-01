@@ -1,0 +1,35 @@
+# 공용 Caddy에 더하는 블록. 다른 사이트 블록은 바꾸지 않는다.
+garak.nuni.co.kr {
+	encode zstd gzip
+	@upload path /api/admin/upload
+	request_body @upload {
+		max_size 300MB
+	}
+	@other not path /api/admin/upload
+	request_body @other {
+		max_size 4MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	# 판을 바꾸는 몇 초 동안 요청을 붙들었다가 다시 잇는다.
+	reverse_proxy garak-web:3100 {
+		lb_try_duration 20s
+		lb_try_interval 250ms
+	}
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>headers>Cookie delete
+				request>uri query {
+					delete token
+					delete code
+					delete state
+				}
+			}
+		}
+	}
+}

@@ -5,6 +5,8 @@ export const env = {
   get siteUrl() { return (process.env.SITE_URL ?? 'http://localhost:3100').replace(/\/$/, ''); },
   /** NAS 공유 지점. VPS에서는 garak/web 이하를 읽기 전용으로 연결한다. */
   get nasRoot() { return path.resolve(/* turbopackIgnore: true */ root, process.env.NAS_ROOT ?? 'data/nas/garak'); },
+  /** NAS가 실제로 연결됐는지 알아보는 파일 이름. 비우면 폴더만 확인한다. */
+  get nasMarker() { return process.env.NAS_MARKER ?? ''; },
   get cacheRoot() { return path.resolve(/* turbopackIgnore: true */ root, process.env.MEDIA_CACHE_ROOT ?? 'data/cache'); },
   get inboxRoot() { return path.resolve(/* turbopackIgnore: true */ root, process.env.INBOX_ROOT ?? 'data/inbox'); },
   get cacheMaxBytes() { return Number(process.env.MEDIA_CACHE_MAX_MB ?? 2048) * 1024 * 1024; },

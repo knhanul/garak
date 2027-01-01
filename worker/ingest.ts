@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { gunzipSync } from 'node:zlib';
 import type pg from 'pg';
 import { z } from 'zod';
 import { q, one, tx } from '../lib/db.ts';
@@ -56,7 +57,7 @@ export async function upsertMeta(db: Db, m: Meta, evidence: { url: string; note:
 
 /** 국립국악원이 공개한 전체 목록 CSV. 인증키 없이 전체 메타데이터와 건별 이용조건을 얻는다. */
 export async function importList(file: string, by = '수집 작업자') {
-  const rows = parseCsv(await fs.readFile(file, 'utf8')) as unknown as Meta[]; let bad = 0;
+  const raw = await fs.readFile(file); const rows = parseCsv((file.endsWith('.gz') ? gunzipSync(raw) : raw).toString('utf8')) as unknown as Meta[]; let bad = 0;
   for (let i = 0; i < rows.length; i += 500) await tx(async c => {
     for (const r of rows.slice(i, i + 500)) {
       if (!AUDIO_NO.test(r.audioNo)) { bad++; continue; }

@@ -1,6 +1,20 @@
 # 운영
 
-운영 배포는 아직 하지 않았다. 아래 순서는 로컬 PostgreSQL 16에서 배포, 실패한 판의 전환 차단, 되돌리기, 백업, 복구까지 시험했다. Caddy와 systemd 설정은 실제 서버에서 적용해 보지 않았다.
+서버는 공용 Caddy와 컨테이너로 돌아가므로 운영은 아래 ‘Docker 배포’를 쓴다. 나머지 절의 systemd 방식은 호스트에 직접 설치할 때의 대안이며, 그 순서는 로컬 PostgreSQL 16에서 배포, 실패한 판의 전환 차단, 되돌리기, 백업, 복구까지 시험했다. Caddy와 systemd 설정은 실제 서버에서 적용해 보지 않았다.
+
+## Docker 배포
+
+`/srv/garak` 아래에 `src`(이 저장소), `env`(값, 0700), `backups`, `nas/garak`(NAS 전용 마운트)을 둔다. 컨테이너는 `garak-web`, `garak-worker`, `garak-db` 셋이고 호스트 포트를 열지 않는다. NAS 폴더에는 `.garak-nas` 파일이 있어야 쓴다. 연결이 끊겨 빈 폴더만 보이면 수집이 멈추고 웹은 캐시로 이어 간다.
+
+```bash
+deploy/docker/init.sh        # 처음 한 번. 폴더와 환경 파일
+deploy/docker/release.sh     # 빌드, 백업, 마이그레이션, 시험 실행, 전환
+deploy/docker/rollback.sh    # 바로 앞 판으로
+deploy/docker/backup.sh      # garak-backup.timer가 매일 04:40에 실행
+deploy/docker/restore-drill.sh <덤프>   # 임시 DB에 복구해 건수 확인
+```
+
+첫 반입은 `GARAK_TAG=$(cat /srv/garak/current-tag) docker compose -f deploy/docker/compose.yml run -d --name garak-import worker sh deploy/docker/first-import.sh`. 진행은 `docker logs garak-import`로 본다. Caddy에는 `deploy/docker/garak.caddy`만 더하고 검사한 뒤 다시 읽힌다. 환경 파일을 고친 뒤에는 `docker compose up -d --force-recreate web worker`로 다시 띄운다. 관리 주소는 `docker exec garak-worker node worker/cli.ts admin-link`로 만든다.
 
 ## 배치
 

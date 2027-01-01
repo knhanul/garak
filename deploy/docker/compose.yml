@@ -1,0 +1,56 @@
+# 누니 가락만의 묶음. 다른 서비스의 DB, 볼륨, 설정을 쓰지 않는다.
+# 바깥으로 여는 포트는 없다. 공용 Caddy가 web 네트워크에서 garak-web:3100으로 들어온다.
+name: garak
+x-base: &base
+  restart: unless-stopped
+  init: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "5" } }
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: garak-db
+    restart: unless-stopped
+    env_file: ${GARAK_HOME:-/srv/garak}/env/db.env
+    security_opt: [no-new-privileges:true]
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+    volumes: [pg:/var/lib/postgresql/data]
+    networks: [db]
+    shm_size: 128m
+    mem_limit: 768m
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U garak -d garak -h 127.0.0.1"], interval: 5s, timeout: 3s, retries: 20 }
+  web:
+    <<: *base
+    image: garak-web:${GARAK_TAG:?}
+    container_name: garak-web
+    env_file: ${GARAK_HOME:-/srv/garak}/env/web.env
+    depends_on: { db: { condition: service_healthy } }
+    read_only: true
+    tmpfs: [/tmp, "/app/.next/cache:uid=1000,gid=1000"]
+    volumes:
+      - cache:/cache
+      - inbox:/inbox
+      - { type: bind, source: "${GARAK_HOME:-/srv/garak}/nas", target: /nas, read_only: true, bind: { propagation: rslave } }
+    networks: [db, web]
+    mem_limit: 768m
+  worker:
+    <<: *base
+    image: garak-worker:${GARAK_TAG:?}
+    container_name: garak-worker
+    env_file: ${GARAK_HOME:-/srv/garak}/env/worker.env
+    depends_on: { db: { condition: service_healthy } }
+    read_only: true
+    tmpfs: [/tmp]
+    volumes:
+      - inbox:/inbox
+      - { type: bind, source: "${GARAK_HOME:-/srv/garak}/nas", target: /nas, bind: { propagation: rslave } }
+    networks: [db, out]
+    mem_limit: 1536m
+    cpus: 2
+    cpu_shares: 256
+volumes: { pg: {}, cache: {}, inbox: {} }
+networks:
+  db: { internal: true }
+  out: {}
+  web: { external: true, name: "${WEB_NETWORK:-web}" }

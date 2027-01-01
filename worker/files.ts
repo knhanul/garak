@@ -13,7 +13,9 @@ export function nasPath(rel: string): string {
 /** 관리 화면이 올린 파일을 잠시 두는 곳. 작업자가 반입하고 나면 지운다. */
 export function inboxPath(batch: string, name = ''): string { if (!/^[a-f0-9]{16}$/.test(batch)) throw new Error('반입 번호가 아닙니다'); return path.join(env.inboxRoot, batch, name); }
 export async function assertSpace(need: number) {
-  await fs.mkdir(env.nasRoot, { recursive: true });
+  // 연결이 끊긴 빈 폴더에 쓰면 서버 디스크가 찬다. 표시 파일이 보일 때만 쓴다.
+  if (env.nasMarker) await fs.access(nasPath(env.nasMarker)).catch(() => { throw new Error('NAS가 연결되지 않아 멈췄습니다'); });
+  else await fs.mkdir(env.nasRoot, { recursive: true });
   const s = await fs.statfs(env.nasRoot);
   if (s.bavail * s.bsize - need < env.minFreeBytes) throw new Error('남은 용량이 하한보다 적어 수집을 멈췄습니다');
 }

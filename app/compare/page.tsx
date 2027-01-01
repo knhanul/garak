@@ -8,7 +8,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
   const got = await getClips([a, b].filter((x): x is string => !!x)); let A = got.find(c => c.id === a), B = got.find(c => c.id === b); const missing = (!!a && !A) || (!!b && !B);
   const base = pairs.find(p => p.a.instrument === inst.slug) ?? pairs[0];
   if (!A && !B) { A = base?.a; B = base?.b; }
-  A ??= (await similarClips(B!, 1))[0] ?? (await searchClips({ size: 1 })).clips[0]; if (A) B ??= (await similarClips(A, 1))[0] ?? (await searchClips({ size: 2 })).clips.find(c => c.id !== A!.id);
+  A ??= (B && (await similarClips(B, 1))[0]) ?? (await searchClips({ size: 1 })).clips[0]; if (A) B ??= (await similarClips(A, 1))[0] ?? (await searchClips({ size: 2 })).clips.find(c => c.id !== A!.id);
   const [insts, techs] = await Promise.all([getInstruments(), getTechniques()]);
   if (!A || !B) return <div className="wrap page"><div className="empty"><h1>비교할 소리를 준비하고 있어요</h1></div></div>;
   const pair = pairs.find(p => p.a.id === A!.id && p.b.id === B!.id);
