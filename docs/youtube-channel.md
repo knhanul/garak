@@ -6,8 +6,8 @@
 
 1. YouTube 스튜디오 > 설정 > 채널 > 고급 설정에서 채널 ID(`UC`로 시작)를 확인해 관리 > 연결의 ‘공식 채널 ID’에 넣는다. ‘누니 가락’으로 만든 채널이면 그 채널의 ID다.
 2. Google Cloud에서 YouTube Data API v3를 켠다. API 키를 만들어 이 API로만 쓰게 묶고 관리 > 연결의 ‘API 키’에 넣는다.
-3. 같은 프로젝트의 OAuth 동의 화면을 만들고 웹 애플리케이션 클라이언트를 만든다. 돌아올 주소는 `https://garak.nuni.co.kr/auth/youtube/callback`, 새 주소를 열면 `https://gugak.nuni.co.kr/auth/youtube/callback`도 더한다. 값은 `YOUTUBE_OAUTH_CLIENT_ID`, `YOUTUBE_OAUTH_CLIENT_SECRET`. 동의 화면이 ‘테스트’ 상태면 권한이 7일 뒤 만료되므로 게시 상태로 바꾼다. 운영자 혼자 쓰는 권한이라 확인되지 않은 앱이라는 안내가 나올 수 있고, ‘고급’을 눌러 이어 간다.
-4. 서버를 다시 띄우고 관리 > 편성·YouTube > ‘공식 채널 연결’. 계정 고르기에서 그 채널(브랜드 계정)을 고른다. 채널 ID가 다르면 권한을 돌려주고 저장하지 않는다.
+3. 같은 프로젝트의 OAuth 동의 화면을 만들고 웹 애플리케이션 클라이언트를 만든다. 돌아올 주소는 `https://garak.nuni.co.kr/auth/youtube/callback`, 새 주소를 열면 `https://gugak.nuni.co.kr/auth/youtube/callback`도 더한다. 값은 관리 > 연결의 ‘OAuth 클라이언트’에 넣는다. 동의 화면이 ‘테스트’ 상태면 권한이 7일 뒤 만료되므로 게시 상태로 바꾼다. 운영자 혼자 쓰는 권한이라 확인되지 않은 앱이라는 안내가 나올 수 있고, ‘고급’을 눌러 이어 간다.
+4. 관리 > 편성·YouTube > ‘공식 채널 연결’. 계정 고르기에서 그 채널(브랜드 계정)을 고른다. 채널 ID가 다르면 권한을 돌려주고 저장하지 않는다.
 5. 관리 > 자동화에서 ‘공식 채널 재생목록 쓰기 허용’을 켠다.
 
 ## 재생목록 내보내기
