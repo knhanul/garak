@@ -6,7 +6,7 @@ import { Sheet } from './Sheet.tsx';
 export interface Group { key: string; label: string; options: { value: string; label: string; n?: number }[] }
 /** 고른 값은 모두 주소에 남는다. 공유한 주소와 뒤로 가기에서 같은 목록이 열린다. 앞의 lead 개 묶음만 밖에 두고 나머지는 창에서 고른다. */
 export function FilterBar({ groups: raw, total, unit, lead = 2, sorts }: { groups: Group[]; total: number; unit: string; lead?: number; sorts?: { value: string; label: string }[] }) {
-  const sp = useSearchParams(), path = usePathname(), router = useRouter(), [open, setOpen] = useState(false), [busy, go] = useTransition(), groups = raw.filter(g => g.options.length > 1 || sp.get(g.key));
+  const sp = useSearchParams(), path = usePathname(), router = useRouter(), [open, setOpen] = useState(false), [busy, go] = useTransition(), groups = raw.filter(g => g.options.length > 1 || (g.key === 'free' && g.options.length > 0) || sp.get(g.key));
   const push = (n: URLSearchParams) => { n.delete('page'); go(() => router.push(`${path}${n.size ? `?${n}` : ''}`, { scroll: false })); };
   const set = (k: string, v: string | null) => { const n = new URLSearchParams(sp); if (v === null || n.get(k) === v) n.delete(k); else n.set(k, v); push(n); };
   const on = groups.flatMap(g => { const v = sp.get(g.key); if (!v) return []; return [{ k: g.key, l: g.options.find(x => x.value === v)?.label ?? v }]; }), hidden = groups.length > lead;

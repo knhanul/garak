@@ -2,18 +2,18 @@ import { GENRES, genreOf, TORI, type Genre } from '../config/genres.ts';
 import { dayNo } from './data.ts';
 import { one, q } from './db.ts';
 import type { Clip } from './types.ts';
-import type { Film } from './video.ts';
+import { channelName, type Film } from './video.ts';
 
 const V = `video_id as "videoId",coalesce(title_edit,title) as title,title as "sourceTitle",channel_title as channel,channel_id as "channelId",published_at as "publishedAt",duration_sec as duration,embeddable,is_short as short,
-  instrument_slugs as instruments,genre_slugs as genres,moods,form,kind,note,pick`;
+  instrument_slugs as instruments,genre_slugs as genres,moods,form,kind,note,pick,reason`;
 /** 공개했고, 지금 볼 수 있고, 30일 안에 확인한 영상만 낸다. */
 const OPEN = `state='published' and availability='ok' and checked_at>now()-interval '30 days'`;
-export interface FilmFilter { instrument?: string; genre?: string; mood?: string; form?: string; kind?: string; channel?: string; length?: string; q?: string; sort?: 'new' | 'pick'; not?: string[]; size?: number; page?: number }
+export interface FilmFilter { instrument?: string; genre?: string; mood?: string; form?: string; kind?: string; channel?: string; own?: boolean; length?: string; q?: string; sort?: 'new' | 'pick'; not?: string[]; size?: number; page?: number }
 export const LENGTHS: Record<string, [string, string]> = { short: ['5분 안쪽', 'duration_sec<=300'], mid: ['5분에서 20분', 'duration_sec>300 and duration_sec<=1200'], long: ['20분 넘게', 'duration_sec>1200'] };
 export async function getFilms(f: FilmFilter = {}): Promise<{ total: number; films: Film[] }> {
   const w = [OPEN], v: unknown[] = [], add = (sql: string, x: unknown) => { v.push(x); w.push(sql.replaceAll('?', `$${v.length}`)); };
   if (f.instrument) add('?=any(instrument_slugs)', f.instrument); if (f.genre) add('?=any(genre_slugs)', f.genre); if (f.mood) add('?=any(moods)', f.mood);
-  if (f.form) add('form=?', f.form); if (f.kind) add('kind=?', f.kind); if (f.channel) add('channel_id=?', f.channel); if (f.not?.length) add('not (video_id=any(?))', f.not);
+  if (f.form) add('form=?', f.form); if (f.kind) add('kind=?', f.kind); if (f.channel) add('channel_id=?', f.channel); if (f.own) w.push(`channel_id in(select channel_id from channels where role='own')`); if (f.not?.length) add('not (video_id=any(?))', f.not);
   if (f.length && LENGTHS[f.length]) w.push(LENGTHS[f.length][1]);
   for (const x of (f.q ?? '').trim().toLowerCase().split(/\s+/).filter(Boolean).slice(0, 5)) add(`lower(concat_ws(' ',title,title_edit,channel_title,note,form,kind)) like ?`, `%${x.replace(/[%_\\]/g, m => '\\' + m)}%`);
   const sql = w.join(' and '), size = f.size ?? 24, off = ((f.page ?? 1) - 1) * size, order = f.sort === 'new' ? 'published_at desc nulls last,video_id' : 'pick desc,published_at desc nulls last,video_id';
@@ -34,17 +34,6 @@ export function mixed(pool: Film[], from = 0): Film[] {
   for (let i = 0; order.some(l => l[i]); i++) for (const l of order) if (l[i]) out.push(l[i]);
   return [...out, ...pool.filter(f => !out.includes(f))];
 }
-/** 오늘의 영상. 날마다 추천 목록을 한 칸씩 돌리고, 곁에는 갈래가 겹치지 않는 영상만 둔다. */
-export async function todayFilms(n = 4, day = dayNo()): Promise<Film[]> {
-  const { films } = await getFilms({ sort: 'pick', size: 60 }), picks = films.filter(f => f.pick && !f.short), pool = picks.length >= n ? picks : films; if (!pool.length) return [];
-  // 갈래를 번갈아 세워, 같은 갈래가 며칠씩 첫 화면을 차지하지 않게 한다.
-  const lanes = GENRES.map(g => pool.filter(f => f.genres[0] === g.slug)).filter(l => l.length), turn: Film[] = []; for (let i = 0; turn.length < lanes.reduce((a, l) => a + l.length, 0); i++) for (const l of lanes) if (l[i]) turn.push(l[i]);
-  for (const f of pool) if (!turn.includes(f)) turn.push(f);
-  const out: Film[] = [], k = day % turn.length; for (const f of [...turn.slice(k), ...turn.slice(0, k)]) { if (out.length >= n) break; if (out.some(x => x.genres[0] === f.genres[0] || (out.length > 1 && x.channelId === f.channelId && out.filter(y => y.channelId === f.channelId).length > 1))) continue; out.push(f); }
-  for (const f of turn) if (out.length < n && !out.includes(f)) out.push(f);
-  return out;
-}
-
 /* ── 곡 전체로 듣는 음원. 시김새 표시가 없는 타악기와 갈래 탐색에 쓴다. ── */
 const TRACK = `p.audio_no as id,p.audio_no as "audioNo",p.media_version as v,coalesce(p.title_edit,p.piece) as title,coalesce(p.instrument_slug,'') as instrument,coalesce(i.name,p.inst_name,'국악기') as "instrumentName",null as technique,'전체' as "techniqueName",0 as start,p.duration as "end",p.duration,p.jangdan_name as jangdan`;
 export interface SoundQuery { instrument?: string; genre?: string; kind?: string; jangdan?: string; tori?: string; emotion?: string; tempo?: string; span?: string; q?: string; technique?: string; page?: number; size?: number }
@@ -95,12 +84,23 @@ export async function instrumentSamples(): Promise<Map<string, Clip>> { const ro
 export async function filmCounts() { return new Map((await q(`select x as k,count(*) n from videos,unnest(instrument_slugs) x where ${OPEN} group by 1`)).map(r => [r.k as string, r.n as number])); }
 
 /* ── 공연 ── */
-export interface Show { id: number; title: string; startsAt: string; venue: string; region: string; host: string; price: string | null; url: string; note: string | null; instruments: string[]; genres: string[]; source: string; checkedAt: string }
-export async function getShows(f: { instrument?: string; genre?: string; region?: string; month?: string; q?: string; size?: number } = {}): Promise<Show[]> {
-  const w = [`state='published'`, `starts_at>now()-interval '3 hours'`], v: unknown[] = [], add = (sql: string, x?: string) => { if (x) { v.push(x); w.push(sql.replaceAll('?', `$${v.length}`)); } };
-  add('?=any(instrument_slugs)', f.instrument); add('?=any(genre_slugs)', f.genre); add('region=?', f.region); add(`to_char(starts_at at time zone 'Asia/Seoul','YYYY-MM')=?`, f.month);
-  for (const x of (f.q ?? '').trim().toLowerCase().split(/\s+/).filter(Boolean).slice(0, 5)) add(`lower(concat_ws(' ',title,venue,host,note)) like ?`, `%${x.replace(/[%_\\]/g, m => '\\' + m)}%`);
-  return (await q<Show>(`select id,title,starts_at as "startsAt",venue,region,host,price,url,note,instrument_slugs as instruments,genre_slugs as genres,source,checked_at as "checkedAt" from performances where ${w.join(' and ')} order by starts_at,id limit ${f.size ?? 100}`, v)).map(s => ({ ...s, startsAt: new Date(s.startsAt).toISOString(), checkedAt: new Date(s.checkedAt).toISOString() }));
+export interface Show { id: number; title: string; startsAt: string; timeKnown: boolean; venue: string; region: string; host: string; price: string | null; free: boolean | null; url: string; note: string | null; instruments: string[]; genres: string[]; artists: string[]; source: string; checkedAt: string; status: 'scheduled' | 'cancelled' | 'postponed' | 'removed'; change: string | null }
+export interface ShowFilter { instrument?: string; genre?: string; region?: string; month?: string; q?: string; size?: number; free?: boolean; artist?: string; within?: number; live?: boolean }
+const S = `id,title,starts_at as "startsAt",time_known as "timeKnown",venue,region,host,price,free,url,note,instrument_slugs as instruments,genre_slugs as genres,artists,source,checked_at as "checkedAt",status,change_note as change`;
+const shown = (r: Show) => ({ ...r, startsAt: new Date(r.startsAt).toISOString(), checkedAt: new Date(r.checkedAt).toISOString() });
+/** 같은 공연을 두 공급처가 알려 주면 하나만 낸다. live 는 취소와 연기를 뺀다. */
+export async function getShows(f: ShowFilter = {}): Promise<Show[]> {
+  const w = [`state='published'`, 'dup_of is null', f.live ? `status='scheduled'` : `status<>'removed'`, `(starts_at>now()-interval '3 hours' or (not time_known and starts_at>now()-interval '1 day'))`], v: unknown[] = [], add = (sql: string, x?: unknown) => { if (x) { v.push(x); w.push(sql.replaceAll('?', `$${v.length}`)); } };
+  add('?=any(instrument_slugs)', f.instrument); add('?=any(genre_slugs)', f.genre); add('region=?', f.region); add(`to_char(starts_at at time zone 'Asia/Seoul','YYYY-MM')=?`, f.month); if (f.free) w.push('free'); add(`starts_at<now()+make_interval(days=>?)`, f.within); add(`(?=any(artists) or position(? in title)>0)`, f.artist);
+  for (const x of (f.q ?? '').trim().toLowerCase().split(/\s+/).filter(Boolean).slice(0, 5)) add(`lower(concat_ws(' ',title,venue,host,note,array_to_string(artists,' '))) like ?`, `%${x.replace(/[%_\\]/g, m => '\\' + m)}%`);
+  return (await q<Show>(`select ${S} from performances where ${w.join(' and ')} order by starts_at,id limit ${f.size ?? 300}`, v)).map(shown);
 }
+/** 관심 공연으로 담아 둔 것. 끝났거나 취소된 공연도 상태와 함께 돌려준다. */
+export const showsById = async (ids: number[]) => ids.length ? (await q<Show>(`select ${S} from performances where id=any($1) and state<>'draft'`, [ids])).map(shown) : [];
 /** 홈에 올릴 공연. 같은 이름의 상설 공연이 줄줄이 나오지 않게 한 번만 세운다. */
-export const soonShows = async (n = 4) => { const seen = new Set<string>(); return (await getShows({ size: 30 })).filter(s => !seen.has(s.title) && seen.add(s.title)).slice(0, n); };
+export const soonShows = async (n = 4) => { const seen = new Set<string>(); return (await getShows({ size: 60, live: true })).filter(s => !seen.has(s.title) && seen.add(s.title)).slice(0, n); };
+/** 모든 화면의 머리글이 쓰는 값. 관심 채널과 지역의 보기, 공개한 자체 영상이 있을 때만 공식 채널 주소. */
+export async function shellFacts() {
+  const [ch, re, own] = await Promise.all([q(`select channel_id id,max(channel_title) name,count(*) n from videos where ${OPEN} and channel_id is not null group by 1 order by 3 desc limit 24`), q(`select region,count(*) n from performances where state='published' and status<>'removed' and dup_of is null and starts_at>now() group by 1 order by 2 desc`), q(`select url from channels c where role='own' and exists(select 1 from videos v where v.channel_id=c.channel_id and ${OPEN.replaceAll(/(state|availability|checked_at)/g, 'v.$1')}) limit 1`)]);
+  return { channels: ch.map(c => ({ id: c.id as string, name: channelName(c.name) })), regions: re.map(r => r.region as string).filter(r => r !== '지역 확인 필요'), tv: (own[0]?.url as string | undefined) ?? null };
+}

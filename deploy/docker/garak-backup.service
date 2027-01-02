@@ -1,5 +1,5 @@
 [Unit]
-Description=누니 가락 DB 백업
+Description=누니 국악 DB 백업
 After=docker.service
 [Service]
 Type=oneshot

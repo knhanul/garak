@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { no } from '../helpers/fixture.ts';
 import { A, CMP } from './kit.ts';
-const PAGES = ['/', '/instruments', '/instruments/haegeum', '/instruments/gayageum', '/genres', '/genres/pansori', '/performances', '/stories', '/stories/preview-none', '/listen', '/listen?view=lists', '/listen?genre=sanjo', '/sounds?view=track', '/listen/haegeum-ost-gayo', '/sounds', `/sounds/${no(1)}?seg=${A}`, CMP, '/discover', '/search?q=산조', '/me', '/about', '/nothing'];
+const PAGES = ['/', '/instruments', '/instruments/haegeum', '/instruments/gayageum', '/genres', '/genres/pansori', '/performances', '/stories', '/stories/preview-none', '/listen', '/listen?view=lists', '/listen?genre=sanjo', '/sounds?view=track', '/listen/haegeum-ost-gayo', '/listen/sanjo-deep', '/me/move', '/sounds', `/sounds/${no(1)}?seg=${A}`, CMP, '/discover', '/search?q=산조', '/me', '/about', '/nothing'];
 // 200% 확대는 CSS 픽셀 폭이 절반이 되는 것과 같다.
-const VIEWS: [string, number, number, boolean][] = [['360', 360, 800, true], ['390', 390, 844, true], ['412', 412, 915, true], ['태블릿', 768, 1024, true], ['1366', 1366, 768, false], ['1440', 1440, 900, false], ['1366의 200% 확대', 683, 384, false], ['가로로 든 휴대폰', 844, 390, true], ['320', 320, 640, true]];
+const VIEWS: [string, number, number, boolean][] = [['360', 360, 800, true], ['390', 390, 844, true], ['900', 900, 900, false], ['1100', 1100, 800, false], ['1280', 1280, 800, false], ['412', 412, 915, true], ['태블릿', 768, 1024, true], ['1366', 1366, 768, false], ['1440', 1440, 900, false], ['1366의 200% 확대', 683, 384, false], ['가로로 든 휴대폰', 844, 390, true], ['320', 320, 640, true]];
 for (const [name, width, height, isMobile] of VIEWS) test(`${name}: 넘침, 작은 버튼, 이름 없는 조작, 콘솔 오류가 없다`, async ({ browser }) => {
   const c = await browser.newContext({ viewport: { width, height }, isMobile, hasTouch: isMobile, baseURL: test.info().project.use.baseURL }), p = await c.newPage(), errors: string[] = []; p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) errors.push(m.text()); });
   for (const u of PAGES) { await p.goto(u); await p.waitForLoadState('load');

@@ -7,13 +7,15 @@
    "id": "UCmN4xFSlmWw-_d2riM-ep0A",
    "title": "국립국악원",
    "url": "https://www.youtube.com/@gugak1951",
-   "note": "국립국악원 공식 채널. 공연 실황과 단원 연주"
+   "note": "국립국악원 공식 채널. 공연 실황과 단원 연주",
+   "role": "trusted"
   },
   {
    "id": "UCaBwNyKKjDaYIzS8dhyaXBA",
    "title": "국악방송",
    "url": "https://www.youtube.com/@GugakTV",
-   "note": "국악방송 TV 공식 채널. 방송 음원 모음과 실황"
+   "note": "국악방송 TV 공식 채널. 방송 음원 모음과 실황",
+   "role": "trusted"
   },
   {
    "id": "UCat--P6c-FHwYHRXWZCzclA",
@@ -31,7 +33,10 @@
    "id": "UCbl5hc9aPTha-UkttgB9bfw",
    "title": "해금 TV",
    "url": "https://www.youtube.com/channel/UCbl5hc9aPTha-UkttgB9bfw",
-   "note": "해금 연주 채널"
+   "note": "해금 연주 채널",
+   "instruments": [
+    "haegeum"
+   ]
   }
  ],
  "videos": [

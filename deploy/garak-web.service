@@ -1,5 +1,5 @@
 [Unit]
-Description=누니 가락 웹
+Description=누니 국악 웹
 After=network-online.target postgresql.service
 
 [Service]

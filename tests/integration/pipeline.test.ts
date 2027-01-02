@@ -14,6 +14,7 @@ import { syncApi } from '../../worker/gugak-api.ts';
 import { importList, ingestFolder, ingestPackage, runJobs } from '../../worker/ingest.ts';
 import { loadFixture, no, resetDb, seg, SPECS, tone, wav, writeFixture } from '../helpers/fixture.ts';
 import { startMock, type Mock } from '../mock/server.ts';
+import { setSetting } from '../../lib/settings.ts';
 let mock: Mock, dir: string;
 const get = (n: number, kind: 'opus' | 'aac' | 'analysis' = 'opus', h: Record<string, string> = {}) => serve(new Request('http://x/', { headers: h }), no(n), kind);
 beforeAll(async () => { dir = path.join(process.env.TEST_DIR!, 'in'); await resetDb(); await loadFixture(dir); mock = await startMock(); Object.assign(process.env, { YOUTUBE_API_KEY: 'test-key', YOUTUBE_API_BASE: `${mock.url}/youtube/v3`, YOUTUBE_TOKEN_URL: `${mock.url}/token`, YOUTUBE_OAUTH_CLIENT_ID: 'i', YOUTUBE_OAUTH_CLIENT_SECRET: 's', YOUTUBE_OAUTH_REFRESH_TOKEN: 'r', GUGAK_API_KEY: 'test%2Bkey%2F%3D', GUGAK_API_BASE: `${mock.url}/gugak` }); });
@@ -57,6 +58,7 @@ describe('글 발행', () => {
   it('관리 화면은 공개할 수 없는 이유를 안다', async () => expect((await adminSound(no(7)))!.a.why).toBeTruthy());
 });
 describe('YouTube', () => {
+  beforeAll(() => setSetting('youtubeWrite', { on: true }, '시험'));
   const PL = 'PLtestlist0001', ids = ['aaaaaaaaaaa', 'bbbbbbbbbbb', 'ccccccccccc', 'ddddddddddd'], yt = () => mock.state.yt, now = () => yt().items.map(i => i.v);
   beforeAll(async () => { await q(`insert into playlists(slug,youtube_id,title,state,managed,instrument_slugs) values('t',$1,'시험','published',true,'{haegeum}')`, [PL]); Object.assign(yt(), { items: ids.slice(0, 3).map((v, i) => ({ id: `I${i}`, v })), videos: Object.fromEntries(ids.filter(v => v !== 'bbbbbbbbbbb').map(v => [v, { privacy: 'public', embeddable: v !== 'ccccccccccc' }])) }); });
   it('공개 상태와 삽입 허용을 읽고 편집값을 지킨다', async () => { await refreshPlaylist('t'); await q(`update playlist_items set title_edit='고친 제목',featured=true where video_id='aaaaaaaaaaa'`); expect(await refreshPlaylist('t')).toMatchObject({ items: 3, unavailable: 1 }); const l = (await getPlaylist('t'))!; expect(l.items[0]).toMatchObject({ title: '고친 제목', featured: true, duration: 185 }); expect(l.items[1].availability).toBe('deleted'); expect(l.items[2].embeddable).toBe(false); });

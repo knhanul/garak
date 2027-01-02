@@ -1,0 +1,2 @@
+import type { MetadataRoute } from 'next';
+export default function manifest(): MetadataRoute.Manifest { return { name: '누니 국악', short_name: '누니 국악', description: '우리의 소리, 나만의 가락.', lang: 'ko', start_url: '/', display: 'minimal-ui', background_color: '#f8f8f4', theme_color: '#f8f8f4', icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png' }] }; }

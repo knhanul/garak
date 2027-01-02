@@ -35,19 +35,14 @@ const actions: Record<string, [string, () => Promise<unknown>]> = {
     const t = randomBytes(32).toString('base64url'); await q(`insert into admin_links(token_hash,expires_at) values($1,now()+interval '10 minutes')`, [sha256(Buffer.from(t))]);
     return `${env.siteUrl}/auth/admin-link?token=${t}`;
   }],
-  daemon: ['대기열을 계속 처리하고 하루 한 번 목록을 갱신', async () => {
-    let day = ''; let stop = false; process.on('SIGTERM', () => { stop = true; });
-    while (!stop) {
-      await runJobs(); if (env.youtubeOAuth) await (await import('../lib/youtube.ts')).resumeDue(); const d = new Date().toISOString().slice(0, 10);
-      if (d !== day) {
-        day = d;
-        if (env.gugakApiKey) await (await import('./gugak-api.ts')).syncApi().catch(e => log('음원 API', e.message));
-        if (env.youtubeApiKey) await (await import('../lib/youtube.ts')).refreshAll().catch(e => log('YouTube', e.message)); else await (await import('../lib/youtube.ts')).expireStale();
-        const v = await import('../lib/videos.ts'); await v.collectAll().catch(e => log('새 영상', e.message)); await v.checkVideos().catch(e => log('영상 확인', e.message));
-        await q('delete from sessions where expires_at<now()'); await q('delete from admin_links where expires_at<now()');
-      }
-      await new Promise(r => setTimeout(r, 15_000));
-    }
+  task: ['<이름> 예약 작업 하나를 지금 실행. 이름이 없으면 목록', async () => { const t = await import('../lib/tasks.ts'); await t.ensureTasks(); if (!p[0]) return Object.entries(t.TASKS).map(([k, x]) => `${k.padEnd(10)}${x.label.padEnd(12)}${x.title}`).join('\n'); if (!(await t.askRun(p[0], o.by!)).length) throw new Error('없거나 꺼 둔 작업입니다'); return await t.runNext(p[0]) ?? '다른 곳에서 이미 실행하고 있습니다'; }],
+  scheduler: ['예약 작업을 계속 실행 (NAS를 쓰지 않음)', async () => {
+    const t = await import('../lib/tasks.ts'); let stop = false; process.on('SIGTERM', () => { stop = true; }); await t.ensureTasks(); log('예약 실행기를 시작했습니다');
+    while (!stop) { for (const r of await t.tick().catch(e => { log('예약', (e as Error).message); return []; })) if (!t.TASKS[r.name].quiet || r.state === 'failed') log(r.name, r.state, JSON.stringify(r.stats ?? r.error)); for (let n = 0; n < 15 && !stop; n++) await new Promise(f => setTimeout(f, 1000)); }
+  }],
+  daemon: ['음원 변환 대기열을 계속 처리 (NAS 쓰기 필요)', async () => {
+    let stop = false; process.on('SIGTERM', () => { stop = true; });
+    while (!stop) { await runJobs().catch(e => log('변환', (e as Error).message)); for (let n = 0; n < 15 && !stop; n++) await new Promise(r => setTimeout(r, 1000)); }
   }],
 };
 if (!cmd || !actions[cmd]) { console.log('사용법: npm run worker -- <명령>\n' + Object.entries(actions).map(([k, [d]]) => `  ${k.padEnd(12)}${d}`).join('\n')); process.exitCode = cmd ? 1 : 0; }

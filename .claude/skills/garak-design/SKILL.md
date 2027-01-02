@@ -1,19 +1,19 @@
 ---
 name: garak-design
-description: Design, implement and visually verify 누니 가락 UI and UX. Use for any Garak page, component, music discovery, instrument personalization, audio interaction, YouTube handoff, motion, accessibility or responsive review.
+description: Design, implement and visually verify 누니 국악 UI and UX. Use for any Garak page, component, music discovery, instrument personalization, audio interaction, YouTube handoff, motion, accessibility or responsive review.
 ---
 
-# 누니 가락 디자인 디렉션
+# 누니 국악 디자인 디렉션
 
-모든 UI 변경 전에 docs/garak/PRODUCT-ARCHITECTURE.md와 docs/garak/design/record.md의 ‘포털 개편’을 읽는다. 작업 대상이 지정되면 그 화면과 앞뒤 이동을 함께 다룬다. 누니 가락은 중급 이상 취미 국악인을 위한 국악 포털이다. 목표는 국악 전체에서 볼 것과 들을 것을 쉽게 찾고 다음 하나를 직접 누르는 것이다. 홈은 악기 중립이며 내 악기는 홈의 한 구역과 악기 상세에만 쓴다. 고르지 않은 사람에게 해금을 비롯한 어떤 악기도 기본으로 주지 않는다.
+모든 UI 변경 전에 docs/product/PRODUCT.md와 docs/garak/DESIGN.md를 읽는다. 결정의 까닭은 docs/garak/design/record.md에 있다. docs/archive/는 기준이 아니다. 지금 홈의 짜임과 인상은 사용자가 만족한 것이므로 이어서 키우고, 지난 기획을 이유로 기능을 지우거나 되돌리지 않는다. 작업 대상이 지정되면 그 화면과 앞뒤 이동을 함께 다룬다. 누니 국악은 중급 이상 취미 국악인을 위한 국악 포털이다. 목표는 국악 전체에서 볼 것과 들을 것을 쉽게 찾고 다음 하나를 직접 누르는 것이다. 홈은 악기 중립이며 관심사는 ‘나를 위한 가락’에만 쓰고 추천마다 까닭을 적는다. 고르지 않은 사람에게 해금을 비롯한 어떤 악기도 기본으로 주지 않는다.
 
 ## 반드시 거치는 작업
 
-1. 화면에서 가장 중요한 행동 하나를 한국어 동사로 적는다. 홈은 ‘YouTube에서 보기’, 재생목록은 ‘YouTube에서 전체 듣기’, 갈래는 ‘바로 듣기’, 소리는 ‘이 구간 듣기’, 비교는 ‘A와 B 번갈아 듣기’다. 두 버튼이 똑같이 강조되면 위계를 고친다.
+1. 화면에서 가장 중요한 행동 하나를 한국어 동사로 적는다. 홈은 ‘이어 듣기’, 편성과 내 목록은 ‘여기서 이어 듣기’와 ‘처음부터 듣기’, 외부 목록은 ‘YouTube에서 전체 듣기’, 갈래는 ‘바로 듣기’, 소리는 ‘이 구간 듣기’, 비교는 ‘A와 B 번갈아 듣기’다. 두 버튼이 똑같이 강조되면 위계를 고친다.
 2. 기존 컴포넌트, 디자인 토큰, 실제 제목과 사진 비율, 상태 전이를 확인한다. 처음 구축할 때만 세 시안을 구현하고 이후에는 선정한 언어를 확장한다. 외부 스킬은 가용한 버전을 확인해 사용하며 프로젝트 규칙이 우선한다.
-3. Frontend Design으로 타이포·아트디렉션·배치를 구현한다. 첫 화면을 흑백으로 봐도 영상, 제목, 재생 행동의 순서가 읽혀야 한다. 둥근 단추는 여기서 재생, 바깥 화살표는 YouTube로 이동이다. 썸네일은 자르거나 글자를 얹지 않는다. 색을 가려도 선택·재생·오류를 구분한다. 내 악기가 바뀌면 내 악기 구역만 바뀌고 나머지 홈은 그대로여야 한다.
-4. Impeccable의 critique로 한 화면씩 위계를 진단하고, adapt로 모바일 구성을 재편하고 audit로 접근성과 반응형을 점검한다. bolder는 사진과 제목이 평범할 때, quieter는 장식이 소리를 방해할 때만 쓴다. animate로 재생 피드백을 다듬고 polish로 한글 줄바꿈·여백·아이콘·초점 상태를 마무리한다. 설치된 버전이 제공하는 명령을 사용한다.
-5. Playwright 등으로 조작 전후를 캡처하고 실제 이미지를 연다. 한 번은 시각 위계, 다음은 이용 흐름을 중심으로 검토한다. 360px에서 긴 제목과 큰 글자, 화면 하단 고정 요소, 키보드 포커스, 느린 NAS, 외부 앱 복귀, 음원 누락을 직접 확인한다.
+3. Frontend Design으로 타이포·아트디렉션·배치를 구현한다. 첫 화면을 흑백으로 봐도 영상, 제목, 재생 행동의 순서가 읽혀야 한다. 둥근 단추는 여기서 재생, 바깥 화살표는 YouTube로 이동이다. 썸네일은 자르거나 글자를 얹지 않는다. 색을 가려도 선택·재생·오류를 구분한다. 관심사가 바뀌면 ‘나를 위한 가락’만 바뀌고 나머지 홈은 그대로여야 한다.
+4. Impeccable이 설치돼 있으면 critique로 한 화면씩 위계를 진단하고, adapt로 모바일 구성을 재편하고 audit로 접근성과 반응형을 점검한다. bolder는 사진과 제목이 평범할 때, quieter는 장식이 소리를 방해할 때만 쓴다. animate로 재생 피드백을 다듬고 polish로 한글 줄바꿈·여백·아이콘·초점 상태를 마무리한다. 설치된 버전이 제공하는 명령을 사용한다.
+5. Playwright 등으로 조작 전후를 캡처하고 실제 이미지를 연다. 한 번은 시각 위계, 다음은 이용 흐름을 중심으로 검토한다. 360, 390, 768, 900, 1280, 1440px을 본다. 360px에서 긴 제목과 큰 글자, 화면 하단 고정 요소, 키보드 포커스, 느린 NAS, 외부 앱 복귀, 음원 누락을 직접 확인한다.
 6. 변경 전후 이미지 경로, 관찰한 문제, 수정 내용과 재검증 결과를 디자인 기록에 남긴다. 도구가 없으면 브라우저 수동 검사로 대체하고 미검증은 표시한다.
 
 ## 출고 전 자문

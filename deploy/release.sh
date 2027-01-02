@@ -2,7 +2,7 @@
 # 새 판을 따로 만들고, 상태 확인이 끝나야 바꾼다. 실패하면 지금 판을 그대로 둔다.
 # 사용: deploy/release.sh <소스 폴더>   환경: GARAK_HOME, ENV_FILE, PORT_TRY, RESTART
 set -euo pipefail
-src=$(realpath "${1:?소스 폴더를 적어 주세요}"); home=${GARAK_HOME:-/srv/garak}; env_file=${ENV_FILE:-/etc/garak/web.env}; port=${PORT_TRY:-3190}; restart=${RESTART:-sudo systemctl restart garak-web}
+src=$(realpath "${1:?소스 폴더를 적어 주세요}"); home=${GARAK_HOME:-/srv/garak}; env_file=${ENV_FILE:-/etc/garak/web.env}; port=${PORT_TRY:-3190}; restart=${RESTART:-sudo systemctl restart garak-web garak-scheduler}
 id=$(date +%Y%m%d-%H%M%S); new=$home/releases/$id; mkdir -p "$new" "$home/backups"
 tar -C "$src" --exclude=./node_modules --exclude=./.next --exclude=./data --exclude=./.env --exclude=./.git -cf - . | tar -C "$new" -xf -
 cd "$new"; npm ci --no-audit --no-fund --silent; npm run -s build >build.log 2>&1 || { tail -20 build.log; exit 1; }
