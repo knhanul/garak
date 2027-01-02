@@ -4,7 +4,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { storyProblems } from '../../lib/admin.ts';
 import { getStories, getStory } from '../../lib/data.ts';
 import { one, pool, q } from '../../lib/db.ts';
-import { filmFacets, genreStats, getFilm, getFilms, getShows, getTracks, mixed, soundFacets, todayFilms } from '../../lib/portal.ts';
+import { filmFacets, genreStats, getFilm, getFilms, getShows, getTracks, mixed, soundFacets } from '../../lib/portal.ts';
+import { today } from '../../lib/today.ts';
 import { addVideo, checkVideos, collectAll, collectChannel, parseVideoInput } from '../../lib/videos.ts';
 import { seed } from '../../worker/seed.ts';
 import { loadFixture, no, resetDb } from '../helpers/fixture.ts';
@@ -23,7 +24,7 @@ describe('새 영상 찾기', () => {
 });
 describe('포털', () => {
   it('실제로 있는 조건만 거르개에 나오고, 고르면 그 수만큼 나온다', async () => { const f = await filmFacets(); expect(f.lengths).toEqual([]); for (const g of f.genres) expect((await getFilms({ genre: g.value })).total).toBe(g.n); for (const i of f.instruments) expect((await getFilms({ instrument: i.value })).total).toBe(i.n); });
-  it('오늘의 국악은 첫 네 편의 갈래가 겹치지 않고 날마다 바뀐다', async () => { const firsts = new Set<string>(); for (let d = 0; d < 7; d++) { const t = await todayFilms(4, d); expect(new Set(t.map(f => f.videoId)).size).toBe(4); expect(new Set(t.map(f => f.genres[0])).size).toBe(4); firsts.add(t[0].videoId); } expect(firsts.size).toBe(7); });
+  it('오늘의 가락은 첫 네 편의 갈래가 겹치지 않고 날마다 바뀐다', async () => { const firsts = new Set<string>(); for (let d = 0; d < 7; d++) { const { films: t } = await today(4, `2027-03-0${d + 1}`); expect(new Set(t.map(f => f.videoId)).size).toBe(4); expect(new Set(t.map(f => f.genres[0])).size).toBe(4); firsts.add(t[0].videoId); } expect(firsts.size).toBe(7); });
   it('섞어 세워도 빠지거나 겹치는 영상이 없다', async () => { const { films } = await getFilms({ size: 500 }), m = mixed(films, 3); expect(new Set(m.map(f => f.videoId)).size).toBe(films.length); expect(m.length).toBe(films.length); });
   it('시김새 표시가 없는 음원은 곡 전체로 찾는다', async () => { expect((await getTracks({ genre: 'pungmul' })).tracks).toMatchObject([{ id: no(6), start: 0, techniqueName: '전체' }]); expect((await soundFacets({ genre: 'pungmul' }, true)).instruments).toEqual([]); expect((await genreStats()).find(g => g.slug === 'pungmul')?.sounds).toBe(1); });
   it('지난 공연은 빠지고 다가오는 공연만 날짜 순서로 나온다', async () => { await q(`update performances set starts_at=now()-interval '1 day' where id=(select min(id) from performances)`); const s = await getShows(); expect(s.length).toBe((await one(`select count(*)-1 n from performances`))!.n); expect(s.map(x => x.startsAt)).toEqual([...s.map(x => x.startsAt)].sort()); });

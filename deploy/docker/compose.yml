@@ -1,4 +1,4 @@
-# 누니 가락만의 묶음. 다른 서비스의 DB, 볼륨, 설정을 쓰지 않는다.
+# 누니 국악만의 묶음. 다른 서비스의 DB, 볼륨, 설정을 쓰지 않는다.
 # 바깥으로 여는 포트는 없다. 공용 Caddy가 web 네트워크에서 garak-web:3100으로 들어온다.
 name: garak
 x-base: &base
@@ -24,7 +24,7 @@ services:
     <<: *base
     image: garak-web:${GARAK_TAG:?}
     container_name: garak-web
-    env_file: ${GARAK_HOME:-/srv/garak}/env/web.env
+    env_file: ["${GARAK_HOME:-/srv/garak}/env/web.env", "${GARAK_HOME:-/srv/garak}/env/site.env"]
     depends_on: { db: { condition: service_healthy } }
     read_only: true
     tmpfs: [/tmp, "/app/.next/cache:uid=1000,gid=1000"]
@@ -38,7 +38,7 @@ services:
     <<: *base
     image: garak-worker:${GARAK_TAG:?}
     container_name: garak-worker
-    env_file: ${GARAK_HOME:-/srv/garak}/env/worker.env
+    env_file: ["${GARAK_HOME:-/srv/garak}/env/worker.env", "${GARAK_HOME:-/srv/garak}/env/site.env"]
     depends_on: { db: { condition: service_healthy } }
     read_only: true
     tmpfs: [/tmp]
@@ -49,6 +49,19 @@ services:
     mem_limit: 1536m
     cpus: 2
     cpu_shares: 256
+  # 예약 작업. NAS를 쓰지 않아 NAS가 끊겨도 영상과 공연은 계속 갱신된다.
+  scheduler:
+    <<: *base
+    image: garak-worker:${GARAK_TAG:?}
+    container_name: garak-scheduler
+    command: [node, worker/cli.ts, scheduler]
+    env_file: ["${GARAK_HOME:-/srv/garak}/env/worker.env", "${GARAK_HOME:-/srv/garak}/env/site.env"]
+    depends_on: { db: { condition: service_healthy } }
+    read_only: true
+    tmpfs: [/tmp]
+    networks: [db, out]
+    mem_limit: 384m
+    cpus: 0.5
 volumes: { pg: {}, cache: {}, inbox: {} }
 networks:
   db: { internal: true }

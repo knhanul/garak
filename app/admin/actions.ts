@@ -10,7 +10,14 @@ import { parsePlaylistInput, isVideoId } from '@/lib/format.ts';
 import { purge } from '@/lib/media-serve.ts';
 import { photo } from '@/components/Photo.tsx';
 import { TEMPLATES } from '@/lib/templates.ts';
-import { addVideo, checkVideos, collectAll, collectChannel, parseVideoInput } from '@/lib/videos.ts';
+import { applyBatch, makeBatch, readReply, revertBatch } from '@/lib/ai.ts';
+import { applyItems, createOfficial, oneEdition, openOfficial, planRestore, proposeAll, proposeOne, revertEdition, syncEdition } from '@/lib/editions.ts';
+import { env } from '@/lib/env.ts';
+import { dropSecret, getSecret } from '@/lib/seal.ts';
+import { setSetting, type Settings } from '@/lib/settings.ts';
+import { normKey } from '@/lib/shows.ts';
+import { askRun, TASKS } from '@/lib/tasks.ts';
+import { addChannel as joinChannel, addVideo, checkVideos, collectAll, collectChannel, parseVideoInput } from '@/lib/videos.ts';
 import { planSync, refreshPlaylist, runSync } from '@/lib/youtube.ts';
 export type Result = { ok: boolean; message: string; problems?: string[] } | null;
 const s = (f: FormData, k: string, max = 2000) => String(f.get(k) ?? '').trim().slice(0, max), list = (v: string) => [...new Set(v.split(',').map(x => x.trim()).filter(Boolean))];
@@ -110,10 +117,23 @@ export async function restoreStory(slug: string, version: number): Promise<Resul
 
 /* ── 영상, 채널, 공연 ── */
 const clean = (v: FormDataEntryValue[]) => [...new Set(v.map(String).filter(x => /^[a-z-]{2,20}$/.test(x)))].slice(0, 20);
+/** 한 줄에 하나씩 여러 채널을 한 번에 등록한다. 잘못된 줄은 그 이유를 따로 알려 준다. */
 export async function addChannel(_: Result, f: FormData): Promise<Result> {
-  const raw = s(f, 'url', 300), id = /(UC[\w-]{22})/.exec(raw)?.[1], title = s(f, 'title', 120);
-  return act('channel-add', id ?? raw.slice(0, 60), '/admin/videos', async () => { if (!id) throw new Error('UC로 시작하는 채널 번호가 든 주소를 넣어 주세요. YouTube 채널의 정보에서 채널 ID를 복사할 수 있습니다'); if (!title) throw new Error('채널 이름을 적어 주세요');
-    const r = await q('insert into channels(channel_id,title,url,note) values($1,$2,$3,$4) on conflict do nothing returning 1', [id, title, `https://www.youtube.com/channel/${id}`, s(f, 'note', 200)]); if (!r.length) throw new Error('이미 등록한 채널입니다'); return '등록했습니다. 새 영상 찾기를 눌러 주세요'; });
+  const raw = s(f, 'url', 8000).split(/\s*\n\s*/).filter(Boolean).slice(0, 50), role = ['own', 'trusted', 'watch'].find(r => r === s(f, 'role', 10)) as 'own' | 'trusted' | 'watch' | undefined, title = raw.length === 1 ? s(f, 'title', 120) : '';
+  return act('channel-add', raw.length === 1 ? raw[0].slice(0, 60) : `${raw.length}곳`, '/admin/videos', async () => { if (!raw.length) throw new Error('채널 주소를 넣어 주세요'); const bad: string[] = []; let n = 0, had = 0; for (const u of raw) { try { if ((await joinChannel(u, role, title || undefined)).added) n++; else had++; } catch (e) { bad.push((e as Error).message); } }
+    const m = `${n}곳을 등록했습니다.${had ? ` ${had}곳은 이미 있었습니다.` : ''} 새 영상은 3시간 안에 저절로 찾습니다`; return bad.length ? { ok: n > 0, message: m, problems: bad } : m; });
+}
+export async function saveChannel(id: string, _: Result, f: FormData): Promise<Result> {
+  const role = s(f, 'role', 10), auto = f.get('auto') === 'on'; return act('channel-edit', id, '/admin/videos', async () => { if (!['own', 'trusted', 'watch'].includes(role)) throw new Error('채널 구분을 골라 주세요'); if (auto && role === 'watch') throw new Error('자동 게시는 공식 채널이나 믿는 채널에만 켤 수 있습니다'); if (role === 'own' && env.youtubeChannelId && id !== env.youtubeChannelId) throw new Error('서버에 정해 둔 공식 채널과 다른 채널입니다');
+    await q('update channels set role=$2,auto_publish=$3,enabled=true,instrument_slugs=$4,genre_slugs=$5 where channel_id=$1', [id, role, auto, clean(f.getAll('instruments')), clean(f.getAll('genres'))]); return auto ? '저장했습니다. 조건에 맞는 새 영상은 저절로 공개됩니다' : '저장했습니다'; }, { role, auto });
+}
+/** 고른 후보를 한꺼번에 공개하거나 제외한다. 공개 조건은 하나씩 할 때와 같다. */
+export async function decideVideos(_: Result, f: FormData): Promise<Result> {
+  const to = s(f, 'to', 12), ids = f.getAll('ids').map(String).filter(isVideoId).slice(0, 100); return act(`videos-${to}`, `${ids.length}편`, '/admin/videos', async actor => { if (!ids.length) throw new Error('영상을 골라 주세요'); if (!['published', 'excluded'].includes(to)) throw new Error('알 수 없는 상태입니다');
+    if (to === 'excluded') { await q(`update videos set state='excluded',decided_at=now(),decided_by=$2,updated_at=now() where video_id=any($1) and state='candidate'`, [ids, actor]); return `${ids.length}편을 제외했습니다`; }
+    const need = (await q(`select video_id from videos where video_id=any($1) and availability<>'ok'`, [ids])).map(r => r.video_id); if (need.length) await checkVideos(need);
+    const ok = await q(`update videos set state='published',tagged_by='editor',hold_reason=null,decided_at=now(),decided_by=$2,updated_at=now() where video_id=any($1) and state='candidate' and availability='ok' and (cardinality(instrument_slugs)>0 or cardinality(genre_slugs)>0) returning video_id`, [ids, actor]), left = ids.length - ok.length;
+    return left ? { ok: ok.length > 0, message: `${ok.length}편을 공개했습니다`, problems: [`${left}편은 열리지 않거나 갈래와 악기가 비어 있어 남겨 두었습니다`] } : `${ok.length}편을 공개했습니다`; }, { ids });
 }
 export async function toggleChannel(id: string, on: boolean): Promise<Result> { return act(on ? 'channel-on' : 'channel-off', id, '/admin/videos', async () => { await q('update channels set enabled=$2 where channel_id=$1', [id, on]); return on ? '다시 살펴봅니다' : '새 영상을 더 찾지 않습니다'; }); }
 export async function findVideos(id?: string): Promise<Result> { return act('channel-collect', id ?? '모든 채널', '/admin/videos', async () => { if (id) return `새 후보 ${await collectChannel(id)}편을 찾았습니다`; const r = await collectAll(); return r.failed.length ? { ok: false, message: `새 후보 ${r.found}편. 읽지 못한 채널이 있습니다`, problems: r.failed } : `새 후보 ${r.found}편을 찾았습니다`; }); }
@@ -124,10 +144,10 @@ export async function saveVideo(id: string, _: Result, f: FormData): Promise<Res
   const to = s(f, 'to', 12) as 'save' | 'published' | 'excluded' | 'candidate' | 'withdrawn', inst = clean(f.getAll('instruments')), gen = clean(f.getAll('genres'));
   return act(to === 'save' ? 'video-edit' : `video-${to}`, id, '/admin/videos', async actor => {
     const v = await one('select availability,state from videos where video_id=$1', [id]); if (!v) throw new Error('없는 영상입니다');
-    await q(`update videos set title_edit=nullif($2,''),note=nullif($3,''),instrument_slugs=$4,genre_slugs=$5,moods=$6,form=nullif($7,''),kind=nullif($8,''),pick=$9,updated_at=now() where video_id=$1`, [id, s(f, 'title', 160), s(f, 'note', 400), inst, gen, f.getAll('moods').map(String).slice(0, 6), s(f, 'form', 20), s(f, 'kind', 20), f.get('pick') === 'on']);
+    await q(`update videos set title_edit=nullif($2,''),note=nullif($3,''),instrument_slugs=$4,genre_slugs=$5,moods=$6,form=nullif($7,''),kind=nullif($8,''),pick=$9,editor_note=nullif($10,''),tagged_by=case when $11 or instrument_slugs<>$4 or genre_slugs<>$5 then 'editor' else tagged_by end,updated_at=now() where video_id=$1`, [id, s(f, 'title', 160), s(f, 'note', 400), inst, gen, f.getAll('moods').map(String).slice(0, 6), s(f, 'form', 20), s(f, 'kind', 20), f.get('pick') === 'on', s(f, 'memo', 300), to === 'published']);
     if (to === 'save') return '저장했습니다'; if (!['published', 'excluded', 'candidate', 'withdrawn'].includes(to)) throw new Error('알 수 없는 상태입니다');
     if (to === 'published') { if (!inst.length && !gen.length) throw new Error('고친 내용은 저장했습니다. 공개하려면 갈래나 악기를 하나 이상 골라 주세요'); if (v.availability !== 'ok') { const r = await checkVideos([id]); if (r.error) throw new Error(`고친 내용은 저장했습니다. ${r.error}. 열리는지 확인한 뒤 공개할 수 있습니다`); if (r.gone) throw new Error('이 영상은 지금 열리지 않아 공개할 수 없습니다'); } }
-    await q('update videos set state=$2,decided_at=now(),decided_by=$3 where video_id=$1', [id, to, actor]); return { published: '공개했습니다', excluded: '제외했습니다. 다시 후보로 올라오지 않습니다', candidate: '후보로 되돌렸습니다', withdrawn: '공개 화면에서 내렸습니다' }[to];
+    await q('update videos set state=$2,hold_reason=null,decided_at=now(),decided_by=$3 where video_id=$1', [id, to, actor]); return { published: '공개했습니다', excluded: '제외했습니다. 다시 후보로 올라오지 않습니다', candidate: '후보로 되돌렸습니다', withdrawn: '공개 화면에서 내렸습니다' }[to];
   });
 }
 export async function saveShow(id: number | null, _: Result, f: FormData): Promise<Result> {
@@ -135,7 +155,41 @@ export async function saveShow(id: number | null, _: Result, f: FormData): Promi
   return act(`show-${to || 'save'}`, String(id ?? 'new'), '/admin/performances', async () => {
     if (to === 'withdrawn' && id) { await q(`update performances set state='withdrawn',updated_at=now() where id=$1`, [id]); return '내렸습니다'; }
     if (!title || !venue || !region || !host) throw new Error('제목, 장소, 지역, 주최를 모두 적어 주세요'); if (!/^https:\/\//.test(url)) throw new Error('확인한 공식 안내 주소를 https로 적어 주세요'); const d = new Date(`${at}:00+09:00`); if (Number.isNaN(d.getTime())) throw new Error('날짜와 시각을 골라 주세요');
-    const p = [title, d, venue, region, host, s(f, 'price', 120) || null, url, s(f, 'note', 300) || null, clean(f.getAll('instruments')), clean(f.getAll('genres')), to === 'published' ? 'published' : 'draft'];
-    if (id) await q(`update performances set title=$1,starts_at=$2,venue=$3,region=$4,host=$5,price=$6,url=$7,note=$8,instrument_slugs=$9,genre_slugs=$10,state=$11,checked_at=now(),updated_at=now() where id=$12`, [...p, id]);
-    else await q(`insert into performances(title,starts_at,venue,region,host,price,url,note,instrument_slugs,genre_slugs,state,source,external_id,checked_at) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'운영자가 공식 안내에서 확인',$12,now())`, [...p, createHash('sha256').update(`${url} ${d.toISOString()} ${title}`).digest('hex').slice(0, 32)]); return to === 'published' ? '확인한 일정으로 공개했습니다' : '초안으로 저장했습니다'; });
+    const p = [title, d, venue, region, host, s(f, 'price', 120) || null, url, s(f, 'note', 300) || null, clean(f.getAll('instruments')), clean(f.getAll('genres')), to === 'published' ? 'published' : 'draft', s(f, 'artists', 400).split(',').map(x => x.trim()).filter(Boolean).slice(0, 30), s(f, 'free', 4) === 'yes' ? true : s(f, 'free', 4) === 'no' ? false : null, ['scheduled', 'cancelled', 'postponed'].includes(s(f, 'status', 12)) ? s(f, 'status', 12) : 'scheduled', normKey(title, venue, d)];
+    if (id) await q(`update performances set title=$1,starts_at=$2,venue=$3,region=$4,host=$5,price=$6,url=$7,note=$8,instrument_slugs=$9,genre_slugs=$10,state=$11,artists=$12,free=$13,status=$14,norm_key=$15,locked=true,time_known=true,checked_at=now(),updated_at=now() where id=$16`, [...p, id]);
+    else await q(`insert into performances(title,starts_at,venue,region,host,price,url,note,instrument_slugs,genre_slugs,state,artists,free,status,norm_key,source,external_id,checked_at) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'운영자가 공식 안내에서 확인',$16,now())`, [...p, createHash('sha256').update(`${url} ${d.toISOString()} ${title}`).digest('hex').slice(0, 32)]); return to === 'published' ? '확인한 일정으로 공개했습니다' : '초안으로 저장했습니다'; });
 }
+/** 비슷한 공연 두 건이 같은 공연인지 사람이 정한다. */
+export async function settleTwin(id: number, same: boolean): Promise<Result> { return act(same ? 'show-same' : 'show-differ', String(id), '/admin/performances', async () => { const r = await q(same ? `update performances set dup_of=dup_ask,dup_ask=null,locked=true,updated_at=now() where id=$1 and dup_ask is not null returning 1` : `update performances set dup_ask=null,locked=true,state='published',updated_at=now() where id=$1 and dup_ask is not null returning 1`, [id]); if (!r.length) throw new Error('이미 정한 공연입니다'); return same ? '하나로 합쳤습니다. 먼저 있던 공연만 보입니다' : '서로 다른 공연으로 공개했습니다'; }); }
+
+/* ── 자동화 ── */
+const num = (f: FormData, k: string) => Number(s(f, k, 12));
+export async function saveSetting(key: keyof Settings, _: Result, f: FormData): Promise<Result> {
+  const on = f.get('on') === 'on', v: Record<keyof Settings, object> = { autoPublish: { on, minSec: num(f, 'minSec'), maxSec: num(f, 'maxSec'), perDay: num(f, 'perDay'), block: list(s(f, 'block', 3000)) }, youtubeWrite: { on, maxOps: num(f, 'maxOps') }, budget: { units: num(f, 'units'), search: num(f, 'search') }, ai: { mode: s(f, 'mode', 8), dailyCalls: num(f, 'dailyCalls'), dailyTokens: num(f, 'dailyTokens'), fails: 0 }, alerts: { on } };
+  return act('setting', key, '/admin/automation', async actor => { await setSetting(key, v[key] as never, actor); return '저장했습니다'; }, v[key] as object);
+}
+export async function runTask(name: string): Promise<Result> { return act('task-run', name, '/admin/automation', async actor => { if (!TASKS[name]) throw new Error('없는 작업입니다'); if (!(await askRun(name, actor)).length) throw new Error('멈춘 작업입니다. 먼저 켜 주세요'); return '곧 실행합니다. 일 분 안에 결과가 여기에 나옵니다'; }); }
+export async function toggleTask(name: string, on: boolean): Promise<Result> { return act(on ? 'task-on' : 'task-off', name, '/admin/automation', async () => { await q('update tasks set enabled=$2,fails=0 where name=$1', [name, on]); return on ? '다시 켰습니다' : '멈췄습니다. 다른 작업은 그대로 돕니다'; }); }
+export async function saveTerms(_: Result, f: FormData): Promise<Result> { const t = [...new Set(s(f, 'terms', 3000).split('\n').map(x => x.trim().slice(0, 40)).filter(Boolean))].slice(0, 60); return act('search-terms', `${t.length}개`, '/admin/automation', () => tx(async c => { await c.query('delete from search_terms where not term=any($1)', [t]); for (const x of t) await c.query('insert into search_terms(term) values($1) on conflict do nothing', [x]); return `${t.length}개를 저장했습니다`; })); }
+
+/* ── 편성 목록과 공식 채널 ── */
+const E = (slug: string) => `/admin/youtube/${slug}`;
+export async function saveEdition(slug: string, _: Result, f: FormData): Promise<Result> {
+  return act('edition-edit', slug, E(slug), async actor => { const ids = (k: string) => s(f, k, 20000).split(/\s+/).filter(Boolean).map(x => parseVideoInput(x) ?? ''), pinned = ids('pinned'), excluded = ids('excluded'); if ([...pinned, ...excluded].includes('')) throw new Error('영상 주소를 확인해 주세요'); const min = num(f, 'min'), max = num(f, 'max'); if (!(min >= 1 && max >= min && max <= 100)) throw new Error('편수는 1편부터 100편 사이로 적어 주세요');
+    await q('update editions set title=$2,blurb=$3,pinned=$4,excluded=$5,auto_web=$6,auto_sync=$7,min_items=$8,max_items=$9,updated_by=$10 where slug=$1', [slug, s(f, 'title', 80) || slug, s(f, 'blurb', 300), pinned, excluded, f.get('autoWeb') === 'on', f.get('autoSync') === 'on', min, max, actor]); return await proposeOne(slug) ? '저장했습니다. 바뀐 구성을 변경안에서 확인하세요' : '저장했습니다'; });
+}
+export async function setEdition(slug: string, to: 'published' | 'withdrawn' | 'draft'): Promise<Result> { return act(`edition-${to}`, slug, E(slug), async () => { const e = await oneEdition(slug); if (!e) throw new Error('없는 편성입니다'); if (to === 'published' && e.items.length < e.min_items) throw new Error(`영상이 ${e.min_items}편 이상이어야 공개할 수 있습니다. 지금 ${e.items.length}편입니다`); await q('update editions set state=$2,updated_at=now() where slug=$1', [slug, to]); return to === 'published' ? '공개했습니다' : to === 'withdrawn' ? '웹에서 내렸습니다. 공식 YouTube 목록은 그대로입니다' : '초안으로 돌렸습니다'; }); }
+export async function applyEdition(slug: string, stamp: string): Promise<Result> { return act('edition-apply', slug, E(slug), async actor => { const e = await oneEdition(slug); if (!e?.proposed || e.proposed_at?.toISOString() !== stamp) throw new Error('그사이 변경안이 바뀌었습니다. 다시 확인해 주세요'); await applyItems(slug, e.proposed, actor, true); return '웹 목록에 반영했습니다. 공식 YouTube 목록은 따로 승인합니다'; }); }
+export async function restoreEdition(slug: string, version: number): Promise<Result> { return act('edition-restore', slug, E(slug), async actor => { await revertEdition(slug, version, actor); return `${version}번째 구성으로 되돌렸습니다. 다음 월요일에 다시 바뀌지 않게 하려면 자동 반영을 꺼 주세요`; }, { version }); }
+export async function proposeNow(): Promise<Result> { return act('edition-propose', '모두', '/admin/youtube', async () => { const r = await proposeAll(); return `${r.looked}개를 살펴 ${r.applied}개를 반영하고 ${r.proposed}개의 변경안을 만들었습니다. 편수가 모자란 목록 ${r.short}개`; }); }
+export async function makeOfficial(slug: string): Promise<Result> { return act('official-create', slug, E(slug), async () => { const r = await createOfficial(slug); return r.found ? '전에 만든 비공개 목록을 찾아 이었습니다' : '공식 채널에 비공개 목록을 만들었습니다. 영상을 넣은 뒤 공개하세요'; }); }
+export async function planOfficial(slug: string): Promise<Result> { return act('official-plan', slug, E(slug), async () => { const r = await syncEdition(slug, 0); return r === 'same' ? '공식 목록이 이미 같은 구성입니다' : '바뀔 내용을 계산했습니다. 승인하기 전에는 YouTube에 쓰지 않습니다'; }); }
+export async function officialPrivacy(slug: string, to: 'public' | 'unlisted' | 'private'): Promise<Result> { return act(`official-${to}`, slug, E(slug), async () => { await openOfficial(slug, to); return { public: '공식 목록을 공개했습니다. 웹에도 YouTube 단추가 나옵니다', unlisted: '일부 공개로 바꿨습니다', private: '비공개로 바꿨습니다' }[to]; }); }
+export async function undoSync(run: number, slug: string): Promise<Result> { return act('official-undo', `${slug}#${run}`, E(slug), async () => { await planRestore(run); return '되돌릴 내용을 계산했습니다. 승인하면 반영합니다'; }); }
+export async function disconnectYouTube(): Promise<Result> { return act('youtube-disconnect', '공식 채널', '/admin/youtube', async () => { const t = await getSecret('youtube').catch(() => null); let gone = !t; if (t) gone = await fetch(env.youtubeRevokeUrl, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ token: t }), signal: AbortSignal.timeout(10_000) }).then(r => r.ok || r.status === 400, () => false); await dropSecret('youtube'); return gone ? '연결을 끊고 권한도 돌려주었습니다' : '여기 저장한 연결은 지웠습니다. Google 계정의 보안 화면에서 이 앱의 권한도 지워 주세요'; }); }
+
+/* ── AI 분류 ── */
+export async function newBatch(_: Result, f: FormData): Promise<Result> { return act('ai-export', '묶음', '/admin/ai', async actor => { const r = await makeBatch('file', actor, num(f, 'size') || 20); return `${r.candidates.length}편을 묶음 ${r.batchId}에 담았습니다. 아래에서 내려받으세요`; }); }
+export async function readBatch(id: string, _: Result, f: FormData): Promise<Result> { const file = f.get('file'), raw = file instanceof File && file.size ? file.size > 200_000 ? ' '.repeat(200_001) : await file.text() : String(f.get('json') ?? '').slice(0, 200_001); return act('ai-check', id, '/admin/ai', async () => { if (!raw.trim()) throw new Error('응답 JSON을 붙여 넣거나 파일을 골라 주세요'); const r = await readReply(id, raw); return r.head.length ? { ok: false, message: '이 응답은 적용할 수 없습니다', problems: r.head } : `쓸 수 있는 줄 ${r.valid}개, 고칠 줄 ${r.invalid}개입니다. 확인하고 적용해 주세요`; }); }
+export async function useBatch(id: string, _: Result, f: FormData): Promise<Result> { const ids = f.getAll('ids').map(String); return act('ai-use', id, '/admin/ai', async actor => { if (!ids.length) throw new Error('적용할 줄을 골라 주세요'); const r = await applyBatch(id, ids, actor); return `${r.applied}편에 적용했습니다.${r.stale ? ` ${r.stale}편은 그사이 편집해 건너뛰었습니다.` : ''} 공개 상태는 그대로입니다`; }); }
+export async function undoBatch(id: string): Promise<Result> { return act('ai-undo', id, '/admin/ai', async actor => { const r = await revertBatch(id, actor); return `${r.reverted}편을 전 상태로 되돌렸습니다.${r.kept ? ` 그 뒤 직접 고친 ${r.kept}편은 그대로 두었습니다.` : ''}`; }); }

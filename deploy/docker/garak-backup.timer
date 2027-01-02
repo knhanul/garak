@@ -1,5 +1,5 @@
 [Unit]
-Description=누니 가락 DB 백업(매일)
+Description=누니 국악 DB 백업(매일)
 [Timer]
 OnCalendar=*-*-* 04:40:00 Asia/Seoul
 RandomizedDelaySec=300

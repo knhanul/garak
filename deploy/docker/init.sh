@@ -13,4 +13,5 @@ INBOX_ROOT=/inbox
 YOUTUBE_API_KEY="
 [ -e "$home/env/web.env" ] || printf '%s\nMEDIA_CACHE_ROOT=/cache\nMEDIA_CACHE_MAX_MB=2048\nNUNI_ID_ISSUER=https://id.nuni.co.kr\nNUNI_ID_CLIENT_ID=\nNUNI_ID_CLIENT_SECRET=\nADMIN_SUBS=\nADMIN_LINK_ENABLED=1\n' "$common" >"$home/env/web.env"
 [ -e "$home/env/worker.env" ] || printf '%s\nNAS_MIN_FREE_GB=20\nWORKER_CONCURRENCY=2\nGUGAK_API_KEY=\n' "$common" >"$home/env/worker.env"
+"$here/site-env.sh"
 echo "준비됨: $home"

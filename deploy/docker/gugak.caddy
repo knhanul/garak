@@ -1,0 +1,36 @@
+# 새 주소. DNS가 이 서버를 가리킨 다음에 공용 Caddy에 더한다. garak.caddy는 그대로 둔다.
+# 두 주소가 같은 서비스를 연다. 넘겨주기(redirect)는 이용자의 기록을 옮긴 뒤에만 켠다.
+gugak.nuni.co.kr {
+	encode zstd gzip
+	@upload path /api/admin/upload
+	request_body @upload {
+		max_size 300MB
+	}
+	@other not path /api/admin/upload
+	request_body @other {
+		max_size 4MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	# 판을 바꾸는 몇 초 동안 요청을 붙들었다가 다시 잇는다.
+	reverse_proxy garak-web:3100 {
+		lb_try_duration 20s
+		lb_try_interval 250ms
+	}
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>headers>Cookie delete
+				request>uri query {
+					delete token
+					delete code
+					delete state
+				}
+			}
+		}
+	}
+}

@@ -1,6 +1,8 @@
 import fs from 'node:fs/promises';
 import { q, tx } from '../lib/db.ts';
 import { instrumentOf, TECHNIQUES } from '../lib/catalog.ts';
+import { EDITIONS, proposeAll } from '../lib/editions.ts';
+import { isFree, normKey } from '../lib/shows.ts';
 import { INSTRUMENTS } from '../config/instruments.ts';
 
 /** 처음 한 번 넣는 편집 자료. 다시 실행해도 운영자가 고친 글과 목록은 덮어쓰지 않는다. */
@@ -40,11 +42,15 @@ export async function seed() {
 /** 확인한 영상, 공식 채널, 공연 일정. 이미 있으면 운영자가 고친 값을 그대로 둔다. */
 async function seedPortal() {
   const d = JSON.parse(await fs.readFile('config/seed-portal.json', 'utf8').catch(() => '{"channels":[],"videos":[],"performances":[],"playlistGenres":{}}')); let n = 0;
-  for (const c of d.channels) n += (await q(`insert into channels(channel_id,title,url,note) values($1,$2,$3,$4) on conflict do nothing returning 1`, [c.id, c.title, c.url, c.note])).length;
-  for (const v of d.videos) n += (await q(`insert into videos(video_id,title,title_edit,channel_id,channel_title,published_at,embeddable,availability,instrument_slugs,genre_slugs,moods,form,kind,note,pick,state,source,checked_at,decided_at,decided_by) values($1,$2,$3,$4,$5,$6,true,'ok',$7,$8,$9,$10,$11,$12,$13,'published',$14,$15,$15,'초기 편집본') on conflict do nothing returning 1`,
+  for (const c of d.channels) n += (await q(`insert into channels(channel_id,title,url,note,role,instrument_slugs) values($1,$2,$3,$4,$5,$6) on conflict do nothing returning 1`, [c.id, c.title, c.url, c.note, c.role ?? 'watch', c.instruments ?? []])).length;
+  for (const v of d.videos) n += (await q(`insert into videos(video_id,title,title_edit,channel_id,channel_title,published_at,embeddable,availability,instrument_slugs,genre_slugs,moods,form,kind,note,pick,state,source,checked_at,decided_at,decided_by,tagged_by,first_checked) values($1,$2,$3,$4,$5,$6,true,'ok',$7,$8,$9,$10,$11,$12,$13,'published',$14,$15,$15,'초기 편집본','editor',true) on conflict do nothing returning 1`,
     [v.id, v.title, v.edit ?? null, v.channelId, v.channel, v.published, v.instruments, v.genres, v.moods, v.form, v.kind, v.note ?? null, !!v.pick, d.videoSource, d.checkedAt])).length;
   for (const p of d.performances) n += (await q(`insert into performances(source,external_id,title,starts_at,venue,region,host,price,url,note,instrument_slugs,genre_slugs,state,checked_at) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'published',$13) on conflict do nothing returning 1`,
     [d.performanceSource, p.id, p.title, p.at, p.venue, '서울', p.host, p.price ?? null, `https://www.gugak.go.kr/site/program/performance/detail?menuid=001001001&performance_id=${p.id}`, p.note ?? null, p.instruments ?? [], p.genres ?? [], d.checkedAt])).length;
+  for (const [i, [slug, title, category, blurb, rule]] of EDITIONS.entries()) n += (await q(`insert into editions(slug,title,blurb,category,rule,sort) values($1,$2,$3,$4,$5,$6) on conflict do nothing returning 1`, [slug, title, blurb, category, JSON.stringify(rule), i])).length;
+  // 앞 판에서 넘어온 공연에도 이름 열쇠와 무료 여부를 채운다. 비어 있는 것만 채운다.
+  for (const p of await q('select id,title,venue,starts_at,price,free from performances where norm_key is null')) await q('update performances set norm_key=$2,free=coalesce(free,$3) where id=$1', [p.id, normKey(p.title, p.venue, p.starts_at), isFree(p.price)]);
+  if (!(await q(`select 1 from editions where state<>'draft' or version>1 limit 1`)).length) await proposeAll();
   for (const [slug, g] of Object.entries(d.playlistGenres)) await q(`update playlists set genre_slugs=$2 where slug=$1 and genre_slugs='{}'`, [slug, g]);
   return n;
 }

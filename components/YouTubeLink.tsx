@@ -2,11 +2,12 @@
 import { useState } from 'react';
 import { player } from '@/lib/player.ts';
 import { playlistUrl, videoUrl } from '@/lib/format.ts';
+import { tube } from '@/lib/tube.ts';
 import { Icon } from './Icon.tsx';
 /** 표준 HTTPS 링크. 휴대폰에서는 같은 창으로 열어야 설치된 앱이 바로 이어받는다. */
 export function YouTubeLink({ list, video, children, className }: { list: string; video?: string; children: React.ReactNode; className?: string }) {
   return <a className={className} href={video ? videoUrl(video, list) : playlistUrl(list)} rel="noopener" data-youtube-link
-    onClick={e => { player.pause(); if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) e.currentTarget.target = '_blank'; else e.currentTarget.removeAttribute('target'); }}>{children}</a>;
+    onClick={e => { player.pause(); tube.pause(); if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) e.currentTarget.target = '_blank'; else e.currentTarget.removeAttribute('target'); }}>{children}</a>;
 }
 export function CopyLink({ url, label = '목록 링크 복사', className = 'btn btn-quiet' }: { url: string; label?: string; className?: string }) {
   const [s, set] = useState<'' | 'ok' | 'no'>('');

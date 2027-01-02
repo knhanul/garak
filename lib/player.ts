@@ -8,6 +8,9 @@ export type Status = 'idle' | 'loading' | 'playing' | 'paused' | 'error';
 export interface PlayerState { status: Status; clip: Clip | null; slot: 'A' | 'B' | null; mode: Mode; loop: boolean; rate: number; from: number; to: number }
 export interface Analysis { duration: number; peakHop: number; peaks: number[]; pitchHop: number; pitch: (number | null)[] | null }
 
+const ears = new Set<() => void>();
+/** 사이트의 음원이 울리기 직전에 부른다. 다른 플레이어가 자리를 비켜 준다. */
+export const onAudio = (f: () => void) => { ears.add(f); };
 export function windowOf(c: Clip, mode: Mode): { from: number; to: number } {
   if (mode === 'full') return { from: 0, to: c.duration };
   const pad = mode === 'context' ? 2 : 0;
@@ -66,6 +69,7 @@ class Player {
     const ctx = this.context(); if (ctx.state !== 'running') void ctx.resume();
     this.offset = Math.min(Math.max(0, (o.at ?? from) - from), Math.max(0, to - from - 0.02));
     this.set({ clip, slot: o.slot === undefined ? null : o.slot, mode, rate, loop, from, to, status: 'loading' });
+    ears.forEach(f => f());
     document.querySelectorAll('iframe[data-youtube]').forEach(f => (f as HTMLIFrameElement).contentWindow?.postMessage('{"event":"command","func":"pauseVideo","args":""}', 'https://www.youtube-nocookie.com'));
     try {
       const b = await this.buffer(clip, this.abort.signal); if (my !== this.ticket) return;

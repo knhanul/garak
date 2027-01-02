@@ -1,0 +1,19 @@
+# 영상, 공연, 편성의 예약 작업. NAS 없이 웹과 같은 기기에서 켠다.
+[Unit]
+Description=누니 국악 예약 실행기
+After=network-online.target
+
+[Service]
+User=garak
+WorkingDirectory=/srv/garak/current
+EnvironmentFile=/etc/garak/worker.env
+ExecStart=/usr/bin/node worker/cli.ts scheduler
+Restart=always
+RestartSec=10
+Nice=10
+NoNewPrivileges=true
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

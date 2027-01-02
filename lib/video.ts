@@ -2,7 +2,7 @@ import { isPlaylistId, isVideoId } from './format.ts';
 /** 화면에서 쓰는 낱개 영상. title 은 운영자가 다듬은 제목이고 sourceTitle 은 YouTube 원제다. */
 export interface Film {
   videoId: string; title: string; sourceTitle: string; channel: string | null; channelId: string | null; publishedAt: string | null; duration: number | null; embeddable: boolean | null; short: boolean;
-  instruments: string[]; genres: string[]; moods: string[]; form: string | null; kind: string | null; note: string | null; pick: boolean;
+  instruments: string[]; genres: string[]; moods: string[]; form: string | null; kind: string | null; note: string | null; pick: boolean; reason?: string | null;
 }
 /** 공식 썸네일 주소. 자르거나 글자를 얹지 않고 16:9 그대로 쓴다. */
 export const thumb = (id: string, size: 'mq' | 'hq720' | 'sd' = 'mq') => { if (!isVideoId(id)) throw new Error('영상 번호가 아닙니다'); return `https://i.ytimg.com/vi/${id}/${size === 'mq' ? 'mqdefault' : size === 'sd' ? 'sddefault' : 'hq720'}.jpg`; };
