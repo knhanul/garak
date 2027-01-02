@@ -22,7 +22,8 @@ async function latest(c: { channel_id: string; uploads_id: string | null; synced
     const r = await newUploads(c.uploads_id ?? `UU${c.channel_id.slice(2)}`, i => i.snippet.resourceId.videoId === c.synced_id || (!!at && !!pub(i) && new Date(pub(i)!).getTime() < at - DAY), first ? 2 : 20);
     return { whole: first || r.reached, found: r.items.map(i => ({ id: i.snippet.resourceId.videoId, title: i.snippet.title, channel: i.snippet.videoOwnerChannelTitle ?? '', publishedAt: pub(i), short: false })).filter(v => !/^(Private|Deleted) video$/.test(v.title)) };
   }
-  const r = await get(`${env.youtubeFeedBase}?channel_id=${c.channel_id}`).catch(() => null); if (!r) throw new YouTubeError(0, 'network', 'YouTube에 연결하지 못했습니다');
+  // 공개 피드는 멀쩡한 채널에도 가끔 503을 준다. 잠깐씩 쉬며 세 번 더 읽는다.
+  let r = null as Response | null; for (let n = 0; n < 4; n++) { if (n) await new Promise(f => setTimeout(f, Number(process.env.YOUTUBE_RETRY_MS ?? 1500) * 2 ** (n - 1))); r = await get(`${env.youtubeFeedBase}?channel_id=${c.channel_id}`).catch(() => null); if (r && r.status < 500) break; } if (!r) throw new YouTubeError(0, 'network', 'YouTube에 연결하지 못했습니다');
   if (!r.ok) throw new YouTubeError(r.status, String(r.status), r.status === 404 ? '채널이 없거나 피드를 열지 않았습니다' : `채널 피드 응답 오류 (${r.status})`); return { found: readFeed(await r.text()), whole: true };
 }
 const DAY = 86_400_000, insts = () => q<{ slug: string; name: string; aliases: string[] }>('select slug,name,aliases from instruments');
