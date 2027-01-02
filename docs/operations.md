@@ -16,6 +16,21 @@ deploy/docker/restore-drill.sh <덤프>   # 임시 DB에 복구해 건수 확인
 
 첫 반입은 `GARAK_TAG=$(cat /srv/garak/current-tag) docker compose -f deploy/docker/compose.yml run -d --name garak-import worker sh deploy/docker/first-import.sh`. 진행은 `docker logs garak-import`로 본다. Caddy에는 `deploy/docker/garak.caddy`만 더하고 검사한 뒤 다시 읽힌다. 환경 파일을 고친 뒤에는 `docker compose up -d --force-recreate web worker`로 다시 띄운다. 관리 주소는 `docker exec garak-worker node worker/cli.ts admin-link`로 만든다.
 
+### 포털 개편 판으로 올리기
+
+1. `release.sh`가 백업한 뒤 `006_portal.sql`과 영상 64편, 공연 45건, 글, 재생목록을 더한다. 표와 열을 더하기만 하므로 `rollback.sh`로 앞 판에 돌아가도 그대로 동작한다.
+2. 새 음원 250건(약 1.5GB, 제1유형)을 받는다. 그전에는 가야금·거문고·타악의 소리와 그 소리를 쓰는 글 일부가 비어 있다.
+   `GARAK_TAG=$(cat /srv/garak/current-tag) docker compose -f deploy/docker/compose.yml run -d --name garak-portal-import worker sh deploy/docker/portal-import.sh`
+3. `/api/health`, 홈, 갈래 재생, 영상 창, 관리 > 영상을 확인한다.
+
+로컬에서 앞 판의 DB(목록 10,012건)를 백업하고 새 판으로 올린 뒤, 그 백업을 빈 DB에 복구했고, 새 판의 DB에 앞 판 코드를 붙여 주요 아홉 주소가 열리는 것까지 시험했다. 2027년 1월 2일 운영에 올렸다(판 `9e71ee7`, 앞 판 `a9b75ff`). 250건을 실패 없이 받아 243건을 공개했고, 악기 목록에 없는 바라 5건과 대피리 2건은 보류했다. 서버에서 실제로 되돌려 보지는 않았다.
+
+## 영상과 공연
+
+작업자가 하루 한 번 공식 채널을 읽어 새 영상을 **후보로만** 쌓고, 공개한 영상이 아직 열리는지 확인한다. 바로 하려면 `npm run worker -- videos`. `YOUTUBE_API_KEY`가 없으면 공개 피드와 oEmbed를 쓴다. 이때 영상 길이는 모른다. 공개와 분류는 관리 > 영상에서 한다.
+
+공연은 자동으로 모으지 않는다. 관리 > 공연에서 공식 안내를 보고 넣는다. 지난 공연은 화면에서 저절로 빠진다. 처음 넣은 45건은 국립국악원 서울의 2027년 1~4월 일정이므로 4월 전에 다음 일정을 넣어야 한다.
+
 ## 배치
 
 | 위치 | 하는 일 |
@@ -44,6 +59,7 @@ NAS는 WireGuard 안에서만 연다. VPS의 연결이 읽기 전용이면 권�
 | `GUGAK_API_KEY` | 작업자 | 공공데이터포털 [국악 음원 데이터 조회](https://www.data.go.kr/data/15179480/openapi.do) 활용신청 키 |
 | `GUGAK_API_LIST_OP` | 작업자 | 목록 조회 기능의 경로 이름. 공개 안내에 경로가 없어 `getAudioList`를 임시로 쓴다. 활용신청 뒤 명세서의 값으로 바꾼다 |
 | `YOUTUBE_API_KEY` | 둘 다 | YouTube Data API v3. 목록과 영상 상태 읽기 |
+| `YOUTUBE_FEED_BASE`, `YOUTUBE_OEMBED_BASE` | 시험 | 모의 서버로 바꿀 때만. 운영에는 두지 않는다 |
 | `YOUTUBE_OAUTH_CLIENT_ID`, `_SECRET`, `_REFRESH_TOKEN` | 둘 다 | 관리 채널의 목록 순서를 바꿀 때만 |
 
 ## 음원 반입

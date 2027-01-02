@@ -2,7 +2,8 @@
 export const INSTRUMENT_BY_CODE: [RegExp, string][] = [
   [/^gk:inst\.(haegeum|.*haegeum)/, 'haegeum'], [/^gk:inst\.(.*daegeum)/, 'daegeum'], [/^gk:inst\.(.*gayageum.*)/, 'gayageum'],
   [/^gk:inst\.(geomungo.*)/, 'geomungo'], [/^gk:inst\.(.*ajaeng.*)/, 'ajaeng'], [/^gk:inst\.(hyangpiri|sepiri|dangpiri|piri.*)/, 'piri'],
-  [/^gk:inst\.(sogeum.*)/, 'sogeum'],
+  [/^gk:inst\.(sogeum.*)/, 'sogeum'], [/^gk:inst\.taepyeongso$/, 'taepyeongso'], [/^gk:inst\.danso$/, 'danso'], [/^gk:inst\.saenghwang$/, 'saenghwang'], [/^gk:inst\.yanggeum$/, 'yanggeum'],
+  [/^gk:inst\.(.*_)?janggu$/, 'janggu'], [/^gk:inst\.(sori)?buk$/, 'buk'], [/^gk:inst\.(.*_)?kkwaenggwari$/, 'kkwaenggwari'], [/^gk:inst\.jing$/, 'jing'],
 ];
 export function instrumentOf(code: string | null | undefined): string | null {
   return INSTRUMENT_BY_CODE.find(([re]) => re.test(code ?? ''))?.[1] ?? null;

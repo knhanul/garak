@@ -11,7 +11,7 @@ type P = { params: Promise<{ id: string }>; searchParams: Promise<{ seg?: string
 const load = async (p: P) => { const { id } = await p.params; return /^AUD-\d{4}-\d{6}$/.test(id) ? getSound(id) : null; };
 export async function generateMetadata(p: P): Promise<Metadata> { const s = await load(p); return s ? { title: `${s.title} ${s.instrumentName} 소리`, description: s.caption ?? undefined } : {}; }
 export default async function Page(p: P) {
-  const s = await load(p); if (!s) notFound(); const { seg } = await p.searchParams, first = s.clips.find(c => c.id === seg) ?? s.clips[0];
+  const s = await load(p); if (!s) notFound(); const { seg } = await p.searchParams, first = seg === 'all' ? undefined : s.clips.find(c => c.id === seg) ?? s.clips[0];
   const [near, techs] = await Promise.all([first ? similarClips(first, 6) : [], getTechniques()]);
   return <div className="wrap page sound"><header className="page-head"><h1>{s.title}</h1><p>{s.instrumentName}{s.jangdan ? `, ${s.jangdan} 장단` : ''}{s.classification ? `, ${s.classification.split('>').pop()}` : ''}</p></header>
     <SoundDetail sound={s} clips={s.clips} initial={first?.id ?? null} listen={Object.fromEntries(techs.map(t => [t.slug, t.listen]))} />

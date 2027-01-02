@@ -13,12 +13,14 @@ const now = () => new Date().toISOString();
 const write = (lib: Library) => { try { localStorage.setItem(KEY, JSON.stringify(lib)); } catch { /* 저장 공간이 막힌 브라우저에서도 화면은 동작한다 */ } };
 function commit(lib: Library) { write(lib); set({ lib }); if (state.user) { clearTimeout(timer); timer = setTimeout(() => void push(), 600); } }
 
+/** 서버가 첫 화면부터 맞게 그리도록 고른 악기와 감상 중심 여부를 쿠키에도 둔다. */
+const tasteCookie = (p: { main: string | null; listenOnly: boolean }) => { for (const [k, v] of [['garak_inst', p.listenOnly ? '' : p.main ?? ''], ['garak_listen', p.listenOnly ? '1' : '']]) document.cookie = `${k}=${v};path=/;max-age=${v ? 31536000 : 0};samesite=lax`; };
 async function push() {
   set({ sync: 'busy' });
   try {
     const r = await fetch('/api/me', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...state.lib, seenAt: seen() }) });
     if (r.status === 401) { set({ user: null, sync: 'off' }); return; } if (!r.ok) throw new Error();
-    const d = await r.json() as { library: Library; seenAt: string }; try { localStorage.setItem(SEEN, d.seenAt); } catch { /* 무시 */ } const lib = mergeLibrary(state.lib, d.library).library; write(lib); set({ lib, sync: 'ok' });
+    const d = await r.json() as { library: Library; seenAt: string }; try { localStorage.setItem(SEEN, d.seenAt); } catch { /* 무시 */ } const lib = mergeLibrary(state.lib, d.library).library; write(lib); tasteCookie(lib.prefs); set({ lib, sync: 'ok' });
   } catch { set({ sync: 'error' }); }
 }
 export async function boot() {
@@ -40,9 +42,9 @@ export const library = {
     if (i >= 0) memos[i] = m; else if (body.trim()) memos.push(m); commit({ ...state.lib, memos });
   },
   prefs(p: Partial<Library['prefs']>) {
-    const prefs = { ...state.lib.prefs, ...p, updatedAt: now() }; document.cookie = `garak_inst=${prefs.main ?? ''};path=/;max-age=${prefs.main ? 31536000 : 0};samesite=lax`; commit({ ...state.lib, prefs });
+    const prefs = { ...state.lib.prefs, ...p, updatedAt: now() }; tasteCookie(prefs); commit({ ...state.lib, prefs });
   },
-  forget() { try { localStorage.removeItem(KEY); localStorage.removeItem(SEEN); localStorage.removeItem(OWNER); } catch { /* 무시 */ } document.cookie = 'garak_inst=;path=/;max-age=0'; },
+  forget() { try { localStorage.removeItem(KEY); localStorage.removeItem(SEEN); localStorage.removeItem(OWNER); } catch { /* 무시 */ } tasteCookie({ main: null, listenOnly: false }); },
 };
 function upsertSave(s: Save) { const saves = state.lib.saves.filter(x => !(x.kind === s.kind && x.ref === s.ref)); commit({ ...state.lib, saves: [s, ...saves] }); }
 export const useLibrary = () => useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f); }; }, () => state, () => initial);

@@ -6,7 +6,7 @@ import { isVideoId } from './format.ts';
 export class YouTubeError extends Error { reason: string; status: number; constructor(status: number, reason: string, message: string) { super(message); this.status = status; this.reason = reason; } }
 const KO: Record<string, string> = { quotaExceeded: '오늘 쓸 수 있는 YouTube API 사용량을 넘었습니다', rateLimitExceeded: 'YouTube 요청이 잠시 제한됐습니다', playlistNotFound: '재생목록이 없거나 비공개입니다', playlistItemsNotAccessible: '재생목록을 볼 권한이 없습니다', forbidden: '이 작업의 권한이 없습니다' };
 type Json = Record<string, unknown>;
-async function call<T>(path: string, params: Record<string, string>, o: { token?: string; method?: string; body?: Json } = {}): Promise<T> {
+export async function call<T>(path: string, params: Record<string, string>, o: { token?: string; method?: string; body?: Json } = {}): Promise<T> {
   const u = new URL(`${env.youtubeApiBase}/${path}`); for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
   const h: Record<string, string> = o.token ? { Authorization: `Bearer ${o.token}` } : { 'X-goog-api-key': env.youtubeApiKey }; if (o.body) h['Content-Type'] = 'application/json';
   for (let n = 0; ; n++) {
@@ -20,12 +20,12 @@ async function call<T>(path: string, params: Record<string, string>, o: { token?
   }
 }
 interface Item { id: string; snippet: { title: string; position: number; resourceId: { videoId: string }; videoOwnerChannelTitle?: string } }
-async function allItems(playlistId: string, token?: string): Promise<Item[]> {
+export async function allItems(playlistId: string, token?: string, max = 5000): Promise<Item[]> {
   const out: Item[] = []; let page: string | undefined;
-  do { const r = await call<{ items: Item[]; nextPageToken?: string }>('playlistItems', { part: 'snippet', playlistId, maxResults: '50', ...(page ? { pageToken: page } : {}) }, { token }); out.push(...r.items); page = r.nextPageToken; } while (page && out.length < 5000);
+  do { const r = await call<{ items: Item[]; nextPageToken?: string }>('playlistItems', { part: 'snippet', playlistId, maxResults: '50', ...(page ? { pageToken: page } : {}) }, { token }); out.push(...r.items); page = r.nextPageToken; } while (page && out.length < max);
   return out;
 }
-const isoSec = (s: string) => { const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(s); return m ? Number(m[1] ?? 0) * 86400 + Number(m[2] ?? 0) * 3600 + Number(m[3] ?? 0) * 60 + Number(m[4] ?? 0) : null; };
+export const isoSec = (s: string) => { const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(s); return m ? Number(m[1] ?? 0) * 86400 + Number(m[2] ?? 0) * 3600 + Number(m[3] ?? 0) * 60 + Number(m[4] ?? 0) : null; };
 
 /** 재생목록 하나의 공개 상태와 곡 정보를 새로 읽는다. 실패하면 마지막 정상 정보를 그대로 두고 이유만 적는다. */
 export async function refreshPlaylist(slug: string) {

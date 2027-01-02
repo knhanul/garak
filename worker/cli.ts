@@ -30,6 +30,7 @@ const actions: Record<string, [string, () => Promise<unknown>]> = {
   }],
   'sync-api': ['공식 음원 API 증분 수집 (GUGAK_API_KEY 필요)', async () => (await import('./gugak-api.ts')).syncApi()],
   youtube: ['공개 재생목록 정보 갱신 (YOUTUBE_API_KEY 필요)', async () => (await import('../lib/youtube.ts')).refreshAll()],
+  videos: ['공식 채널의 새 영상을 후보로 모으고, 공개한 영상이 아직 열리는지 확인', async () => { const v = await import('../lib/videos.ts'); return { channels: await v.collectAll(), ...await v.checkVideos() }; }],
   'admin-link': ['관리자 1회용 로그인 주소 발급 (서버 셸 권한 필요)', async () => {
     const t = randomBytes(32).toString('base64url'); await q(`insert into admin_links(token_hash,expires_at) values($1,now()+interval '10 minutes')`, [sha256(Buffer.from(t))]);
     return `${env.siteUrl}/auth/admin-link?token=${t}`;
@@ -42,6 +43,7 @@ const actions: Record<string, [string, () => Promise<unknown>]> = {
         day = d;
         if (env.gugakApiKey) await (await import('./gugak-api.ts')).syncApi().catch(e => log('음원 API', e.message));
         if (env.youtubeApiKey) await (await import('../lib/youtube.ts')).refreshAll().catch(e => log('YouTube', e.message)); else await (await import('../lib/youtube.ts')).expireStale();
+        const v = await import('../lib/videos.ts'); await v.collectAll().catch(e => log('새 영상', e.message)); await v.checkVideos().catch(e => log('영상 확인', e.message));
         await q('delete from sessions where expires_at<now()'); await q('delete from admin_links where expires_at<now()');
       }
       await new Promise(r => setTimeout(r, 15_000));

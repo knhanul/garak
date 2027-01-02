@@ -3,6 +3,8 @@ import { photo } from '@/components/Photo.tsx';
 import type { Block, Clip } from './types.ts';
 /** 공개 여부와 관계없이 관리자가 검토할 음원을 읽는다. 호출하기 전에 반드시 권한을 확인한다. */
 export const WHY_AUDIO = `case when a.media_state<>'ready' then '재생용 파일이 아직 없음' when r.checked_at is null then '이용조건을 확인하지 않음' when not r.allow_play then '재생이 허용되지 않은 이용조건' when a.instrument_slug is null then '악기를 정하지 않음' end`;
+/** 영상과 공연에서 손봐야 할 것만 추린다. */
+export const portalHealth = () => one(`select (select count(*) from videos where state='candidate') candidates,(select count(*) from videos where state='published') videos,(select count(*) from videos where state='published' and (availability<>'ok' or checked_at<now()-interval '30 days')) gone,(select count(*) from videos where state='published' and availability='ok' and checked_at between now()-interval '30 days' and now()-interval '24 days') aging,(select count(*) from performances where state='published' and starts_at>now()) shows,(select coalesce(json_agg(json_build_object('title',title,'error',last_error)),'[]') from channels where enabled and last_error is not null) channels`);
 export async function dashboard() {
   const [audio, jobs, states, lists, api, failing, log] = await Promise.all([
     one(`select count(*) total,count(*) filter(where media_state='ready') ready,count(*) filter(where publish_state='published') published,count(*) filter(where publish_state='withdrawn') withdrawn,count(*) filter(where media_state='failed') failed from audio`),
@@ -30,10 +32,12 @@ export async function storyProblems(s: { title: string; dek: string; photo: stri
   const out: string[] = []; if (!s.title.trim()) out.push('제목이 비었습니다'); if (!s.dek.trim()) out.push('한 줄 소개가 비었습니다'); if (!s.photo || !photo(s.photo).credit.license.includes('공공누리')) out.push('출처를 확인한 대표 사진을 골라 주세요'); if (!s.blocks.length) out.push('본문이 비었습니다');
   const playable = async (id: string) => one(`select p.audio_no,(select coalesce(x.title_edit,x.piece) from audio x where x.audio_no=s.audio_no) title,s.state,(select ${WHY_AUDIO} from audio a left join rights r on r.id=a.right_id where a.audio_no=s.audio_no) why from segments s left join playable p using(audio_no) where s.segment_id=$1`, [id]);
   for (const [i, b] of s.blocks.entries()) {
-    const at = `${i + 1}번째 ` + { text: '문단', heading: '소제목', quote: '인용', segment: '소리', pair: '비교', playlist: '재생목록', video: '영상', story: '다음 글', instrument: '악기', source: '출처' }[b.type];
+    const at = `${i + 1}번째 ` + { text: '문단', heading: '소제목', quote: '인용', segment: '소리', track: '곡', pair: '비교', playlist: '재생목록', video: '영상', story: '다음 글', instrument: '악기', source: '출처' }[b.type];
     if ('text' in b && b.type !== 'instrument' && !b.text?.trim()) out.push(`${at}이 비었습니다`);
     for (const id of b.type === 'segment' ? [b.segmentId] : b.type === 'pair' ? [b.a, b.b] : []) { const r = id ? await playable(id) : null; if (!r) out.push(`${at}에 쓸 소리를 골라 주세요`); else if (!r.audio_no) out.push(`${at}의 ‘${r.title}’은 공개할 수 없는 소리입니다. ${r.why ?? '아직 공개하지 않음'}`); else if (r.state !== 'ok') out.push(`${at}의 ‘${r.title}’ 구간은 검토가 끝나지 않았습니다`); }
-    if (b.type === 'playlist' || b.type === 'video') { const l = await one(`select state from playlists where slug=$1`, [b.playlist]); if (l?.state !== 'published') out.push(`${at}이 공개 상태가 아닙니다`); else if (b.type === 'video' && !(await one(`select 1 from playlist_items where playlist_slug=$1 and video_id=$2 and availability='ok'`, [b.playlist, b.videoId]))) out.push(`${at}을 지금은 볼 수 없습니다`); }
+    if (b.type === 'track') { const r = b.audioNo ? await one(`select p.audio_no,coalesce(a.title_edit,a.piece) title,${WHY_AUDIO} why from audio a left join rights r on r.id=a.right_id left join playable p using(audio_no) where a.audio_no=$1`, [b.audioNo]) : null; if (!r) out.push(`${at}을 골라 주세요`); else if (!r.audio_no) out.push(`${at} ‘${r.title}’은 공개할 수 없는 소리입니다. ${r.why ?? '아직 공개하지 않음'}`); }
+    if (b.type === 'video' && b.playlist === 'v') { if (!(await one(`select 1 from videos where video_id=$1 and state='published' and availability='ok'`, [b.videoId]))) out.push(`${at}을 지금은 볼 수 없습니다`); }
+    else if (b.type === 'playlist' || b.type === 'video') { const l = await one(`select state from playlists where slug=$1`, [b.playlist]); if (l?.state !== 'published') out.push(`${at}이 공개 상태가 아닙니다`); else if (b.type === 'video' && !(await one(`select 1 from playlist_items where playlist_slug=$1 and video_id=$2 and availability='ok'`, [b.playlist, b.videoId]))) out.push(`${at}을 지금은 볼 수 없습니다`); }
     if (b.type === 'story' && !(await one(`select 1 from stories where slug=$1 and state='published'`, [b.slug]))) out.push(`${at}이 발행되지 않았습니다`);
   }
   return out;
