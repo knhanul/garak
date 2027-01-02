@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Shell } from '@/components/Shell.tsx';
+import { currentUser } from '@/lib/auth.ts';
 import { taste } from '@/lib/current.ts';
 import { env } from '@/lib/env.ts';
 import { shellFacts } from '@/lib/portal.ts';
@@ -14,6 +15,6 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', interactiveWidget: 'resizes-content', themeColor: '#f8f8f4' };
 export default async function Layout({ children }: { children: React.ReactNode }) {
-  const [t, f] = await Promise.all([taste(), shellFacts()]);
-  return <html lang="ko"><body><Shell movedTo={env.siteMovedTo} tv={f.tv} options={{ taste: t.likes, regions: f.regions, channels: f.channels, instruments: t.all.map(i => ({ slug: i.slug, name: i.name, class: i.class })) }}>{children}</Shell></body></html>;
+  const [t, f, u] = await Promise.all([taste(), shellFacts(), currentUser()]);
+  return <html lang="ko"><body><Shell who={u && { nickname: u.nickname, isAdmin: u.isAdmin }} movedTo={env.siteMovedTo} tv={f.tv} options={{ taste: t.likes, regions: f.regions, channels: f.channels, instruments: t.all.map(i => ({ slug: i.slug, name: i.name, class: i.class })) }}>{children}</Shell></body></html>;
 }

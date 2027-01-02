@@ -16,5 +16,5 @@ function Inner({ items }: { items: NonNullable<ReturnType<typeof useAddTo>> }) {
     {said && <p className="add-said" role="status"><Icon name="check" />{said.text} {said.id && <Link href={`/me/lists/${said.id}`} onClick={() => addTo.close()}>목록 열기</Link>}</p>}
     {lists.length > 0 && <ul className="add-lists">{lists.map(l => { const on = !many && liveItems(l).some(i => i.videoId === items[0].videoId); return <li key={l.id}><button type="button" onClick={() => put(l.id)}><span><b>{l.title}</b><span className="num">{liveItems(l).length}편</span></span><span className="add-do">{on ? '담겨 있음' : '담기'}</span></button></li>; })}</ul>}
     <form className="add-new" onSubmit={make}><label htmlFor="newlist">새 목록 이름</label><div><input id="newlist" value={title} maxLength={80} onChange={e => setTitle(e.target.value)} placeholder="이를테면 이번 달 연습곡" /><button className="btn btn-dark" disabled={!title.trim()}>만들고 담기</button></div></form>
-    <p className="hint">{user ? '누니ID에 저장돼 다른 기기에서도 같은 목록을 봅니다.' : '이 기기에 저장됩니다. 누니ID로 로그인하면 다른 기기에서도 볼 수 있어요.'} 나만 볼 수 있는 목록입니다.</p></>;
+    <p className="hint">{user ? '내 계정에 저장돼 다른 기기에서도 같은 목록을 봅니다.' : '이 기기에 저장됩니다. 로그인하면 다른 기기에서도 볼 수 있어요.'} 나만 볼 수 있는 목록입니다.</p></>;
 }

@@ -9,7 +9,7 @@
 | 1 | 운영 배포 승인, PR #1과 #2 병합 | 프로젝트 대화, GitHub | | 지금 사이트가 그대로 |
 | 2 | 휴대폰에서 국악 영상 이어 듣기와 YouTube 앱 전환 확인 | 배포한 사이트 | | 실제 기기 재생이 확인되지 않은 채로 남음 |
 | 3 | YouTube Data API v3 키 | Google Cloud > API 및 서비스 > 사용자 인증 정보 | 관리 > 연결 | 공개 피드만 읽어 새 영상이 자주 빠지고, 길이를 몰라 자동 게시가 되지 않음 |
-| 4 | 누니ID에 누니 국악 클라이언트 등록. 돌아올 주소 `https://garak.nuni.co.kr/auth/callback`, `https://gugak.nuni.co.kr/auth/callback` | 누니ID 관리 | `NUNI_ID_CLIENT_ID`, `NUNI_ID_CLIENT_SECRET`, `ADMIN_SUBS` | 기록이 그 기기에만 남음 |
+| 4 | 운영 사이트에서 카카오로 한 번 로그인하고 `ADMIN_SUBS`에 내 번호가 있는지 확인. 클라이언트는 등록됨. 돌아올 주소 `https://garak.nuni.co.kr/auth/callback`, `https://gugak.nuni.co.kr/auth/callback` | 누니ID 관리 | `NUNI_ID_CLIENT_ID`, `NUNI_ID_CLIENT_SECRET`, `ADMIN_SUBS` | 기록이 그 기기에만 남음 |
 | 5 | KOPIS 인증키 신청 | [kopis.or.kr](https://www.kopis.or.kr/) > OPEN API | 관리 > 연결 | 2027년 4월 뒤 공연이 비게 됨 |
 | 6 | 국립국악원 공연정보 서비스키와 요청 주소 | 문화데이터광장의 해당 API 상세 화면. 소개는 [공공데이터포털](https://www.data.go.kr/data/15104950/openapi.do) | 관리 > 연결 | KOPIS만으로 모음 |
 | 7 | 공식 채널 ID와 OAuth 클라이언트 | [공식 YouTube 채널](youtube-channel.md) | 관리 > 연결 | 웹 편성은 그대로, 채널로 내보내지 못함 |
@@ -33,7 +33,8 @@
 | YouTube 채널 피드, 영상 확인 | 실제 연결 확인. 피드는 오류가 잦음 |
 | YouTube 공식 플레이어 | 일반 영상 하나로 실제 재생 확인. 국악 영상은 실제 기기 확인 필요 |
 | YouTube Data API, 공식 채널 연결과 쓰기 | 모의 검증, 설정 대기 |
-| 누니ID 로그인과 동기화 | 모의 검증, 등록 대기 |
+| 로그인과 동기화 | 누니ID 클라이언트 등록과 로그인 시작까지 실제 확인. 카카오 로그인 완료는 실제 계정으로 확인 필요 |
+| 누니ID 가입 신청과 승인 | 개발 환경에서 두 서비스를 이어 확인. 누니ID 배포 대기 |
 | KOPIS, 문화데이터광장 공연 | 모의 검증, 키 대기. 실제 응답의 항목 이름은 키를 받은 뒤 한 번 대조해야 함 |
 | AI, Telegram | 모의 검증, 선택 |
 | 새 도메인 | 설정 파일만 준비 |

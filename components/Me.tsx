@@ -4,13 +4,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { clock, kst, wa } from '@/lib/format.ts';
 import { library, liveItems, liveLists, useLibrary } from '@/lib/library.ts';
 import type { Kind, Played, Save, SaveStatus } from '@/lib/merge.ts';
-import { player } from '@/lib/player.ts';
 import type { Show } from '@/lib/portal.ts';
 import type { QItem } from '@/lib/queue.ts';
 import { tube } from '@/lib/tube.ts';
 import type { Clip } from '@/lib/types.ts';
 import { channelName } from '@/lib/video.ts';
 import { FilmLink, Thumb } from './Film.tsx';
+import { logout } from './Account.tsx';
 import { Icon } from './Icon.tsx';
 import { Memo } from './Memo.tsx';
 import { AddButton } from './Save.tsx';
@@ -24,7 +24,7 @@ export const WHY: Record<string, string> = { private: '비공개로 바뀐 영�
 /** 담아 둔 영상이 지금 열리는지 서버가 아는 만큼만 묻는다. */
 export function useRefs(ids: string[]): Record<string, Ref> { const key = [...new Set(ids)].slice(0, 200).join(','), [m, set] = useState<Record<string, Ref>>({}); useEffect(() => { if (!key) return; let on = true; void fetch(`/api/videos?ids=${key}`).then(r => r.json()).then((d: { videos: Ref[] }) => { if (on) set(x => ({ ...x, ...Object.fromEntries(d.videos.map(v => [v.id, v])) })); }).catch(() => {}); return () => { on = false; }; }, [key]); return m; }
 const vid = (s: Save) => s.kind === 'video' ? s.ref.split('/')[1] : null;
-export function Me({ loginReady, notice, lists, taste }: { loginReady: boolean; notice: string | null; lists: L[]; taste: Pick<Options, 'instruments' | 'taste'> }) {
+export function Me({ loginReady, lists, taste }: { loginReady: boolean; lists: L[]; taste: Pick<Options, 'instruments' | 'taste'> }) {
   const { lib, ready, user, sync, merged } = useLibrary(), [clips, setClips] = useState<Record<string, Clip>>({}), [shows, setShows] = useState<Show[]>([]), [like, setLike] = useState<{ from: Clip; clips: Clip[] } | null>(null), [making, make] = useState(''), [pick, setPick] = useState<string[] | null>(null), [gone, setGone] = useState<{ id: string; title: string } | null>(null), [sure, setSure] = useState(false), [all, setAll] = useState(false);
   const saves = useMemo(() => lib.saves.filter(s => !s.deleted), [lib.saves]), mine = liveLists(lib), hist = lib.history.filter(h => !h.deleted), resume = hist.filter(h => !h.done && h.ref.startsWith('v/')).slice(0, 3), ids = saves.filter(s => s.kind === 'sound').map(s => s.ref).join(','), sids = lib.shows.filter(s => !s.deleted).map(s => s.ref).join(','), refs = useRefs([...saves.flatMap(s => vid(s) ?? []), ...hist.slice(0, 30).flatMap(h => h.ref.startsWith('v/') ? [h.ref.slice(2)] : [])]);
   useEffect(() => { if (!ids) return; let on = true; void fetch(`/api/clips?ids=${ids}`).then(r => r.json()).then(async (d: { clips: Clip[] }) => { if (!on) return; setClips(Object.fromEntries(d.clips.map(c => [c.id, c]))); const f = d.clips[0]; if (f) { const r = await fetch(`/api/similar?id=${f.id}`).then(x => x.json()); if (on) setLike({ from: f, clips: r.clips }); } }).catch(() => {}); return () => { on = false; }; }, [ids]);
@@ -32,7 +32,6 @@ export function Me({ loginReady, notice, lists, taste }: { loginReady: boolean; 
   const films = saves.filter(s => s.kind === 'video'), pls = saves.filter(s => s.kind === 'playlist'), of = (k: Kind[]) => saves.filter(s => k.includes(s.kind)), todo = saves.filter(s => s.status);
   const Pick = ({ s }: { s: Save }) => <label className="st"><span className="sr">{s.label} 연습 상태</span><select value={s.status ?? ''} onChange={e => library.status(s, (e.target.value || null) as SaveStatus | null)}><option value="">연습 상태 없음</option>{STATUS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>;
   const drop = (s: Save) => <button type="button" className="ico save" aria-pressed="true" aria-label={`${s.label} 좋아요`} onClick={() => library.toggle(s.kind, s.ref, s.label)}><Icon name="hearted" /></button>;
-  const logout = async () => { const r = await fetch('/auth/logout', { method: 'POST' }).catch(() => null); if (r?.ok) { tube.close(); library.forget(); player.close(); location.href = (await r.json()).to; } };
   const href = (s: Save) => s.kind === 'playlist' ? `/listen/${s.ref}` : s.kind === 'story' ? `/stories/${s.ref}` : `/sounds/${s.ref}`;
   const item = (id: string, label: string, ch?: string | null): QItem => ({ videoId: id, title: refs[id]?.title ?? label, channel: refs[id]?.channel ?? ch ?? null, duration: refs[id]?.duration, embeddable: refs[id]?.embeddable });
   /** 끊긴 자리부터. 내 목록에서 듣던 것이면 그 목록을 그대로 잇는다. */
@@ -40,7 +39,6 @@ export function Me({ loginReady, notice, lists, taste }: { loginReady: boolean; 
   const line = (h: Played) => { const f = h.ref.startsWith('v/'); return <li key={h.ref} className="hist">{f ? <button type="button" onClick={() => go(h)}><Thumb id={h.ref.slice(2)} /><span><b>{h.label}</b><span>{channelName(h.channel)}{h.done ? ', 끝까지 봄' : h.at > 5 ? `, ${clock(h.at)}부터` : ''}</span></span></button> : <Link href={`/sounds/${h.ref.slice(2)}?seg=all`}><span className="hist-snd"><Icon name="sound" /></span><span><b>{h.label}</b><span>{h.channel}, 국립국악원 음원</span></span></Link>}<button type="button" className="ico" aria-label={`${h.label} 기록 지우기`} onClick={() => library.forgetOne(h.ref)}><Icon name="close" size={18} /></button></li>; };
   const added = merged && [['좋아요', merged.added.saves], ['목록', merged.added.lists], ['메모', merged.added.memos], ['관심 공연', merged.added.shows]].filter(x => x[1]).map(x => `${x[0]} ${x[1]}개`).join(', ');
   return <div className="wrap page me"><header className="page-head"><h1>나의 가락</h1><p>{user ? `${user.nickname ?? '회원'}님 계정에 저장됩니다.` : '이 기기에 저장됩니다.'} 나만 볼 수 있어요.{sync === 'error' && <> 계정에 올리지 못했어요. <button type="button" className="btn btn-quiet" onClick={() => void library.retry()}>다시 올리기</button></>}</p></header>
-    {notice && <p className="fail" role="status">{notice}</p>}
     {merged && <p className="ok-bar" role="status">{added ? `이 기기에 있던 ${added}를 계정에 합쳤어요.` : '이 기기의 설정을 계정에 합쳤어요.'}{merged.conflicts > 0 && ` 서로 달랐던 ${merged.conflicts}건은 나중에 고친 쪽을 따랐고, 다르게 쓴 메모는 둘 다 남겼어요.`}<button type="button" className="ico" onClick={library.seenMerge} aria-label="알림 닫기"><Icon name="close" size={18} /></button></p>}
     {gone && <p className="ok-bar" role="status">‘{gone.title}’ 목록을 지웠어요.<button type="button" className="btn btn-quiet" onClick={() => { library.bringList(gone.id); setGone(null); }}>되살리기</button></p>}
     <section className="sec-in me-first"><h2>이어 듣기</h2>{resume.length ? <ul className="resume">{resume.map(line)}</ul> : <p className="hint">{lib.prefs.historyOff ? '감상 기록을 멈춰 두었어요.' : '보다 멈춘 영상이 여기에 남습니다.'} <Link href="/listen">영상 보러 가기</Link></p>}</section>
@@ -60,6 +58,6 @@ export function Me({ loginReady, notice, lists, taste }: { loginReady: boolean; 
     {like && like.clips.length > 0 && <section className="sec-in"><h2>좋아한 {like.from.instrumentName} {wa(like.from.techniqueName)} 같은 표현이에요</h2><ul className="rows">{like.clips.map(c => <SoundRow key={c.id} clip={c} />)}</ul></section>}
     {of(['story']).length > 0 && <section className="sec-in"><h2>좋아하는 이야기</h2><ul className="lists">{of(['story']).map(s => <li key={s.ref}><Link href={href(s)}><b>{s.label}</b></Link>{drop(s)}</li>)}</ul></section>}
     {lib.memos.some(m => !m.deleted) && <section className="sec-in"><h2>메모</h2><ul className="lists">{lib.memos.filter(m => !m.deleted).map(m => { const s = lib.saves.find(x => x.kind === m.kind && x.ref === m.ref), h = m.kind === 'sound' ? null : m.kind === 'video' ? null : href({ kind: m.kind, ref: m.ref } as Save), t = <><b>{s?.label ?? (m.kind === 'video' ? '영상 메모' : '소리 메모')}</b><span className="memo-line">{m.body}</span><span className="num">{kst.date(new Date(m.updatedAt))}{m.conflict && ', 다른 기기에서 쓴 메모'}</span></>; return <li key={m.id}>{h ? <Link href={h}>{t}</Link> : m.kind === 'video' ? <FilmLink id={m.ref.split('/')[1]}>{t}</FilmLink> : <div className="memo-row">{t}</div>}</li>; })}</ul></section>}
-    <section className="sec-in account"><h2>누니ID</h2>{user ? <><p>다른 기기에서도 같은 나의 가락을 봅니다. 로그아웃하면 이 기기에 남은 기록은 지워지고 계정에는 남습니다.</p><div className="empty-act"><button type="button" className="btn btn-line" onClick={() => void logout()}>로그아웃</button>{user.isAdmin && <Link className="btn btn-line" href="/admin">관리</Link>}</div></> : loginReady ? <><p>로그인하면 이 기기의 기록이 계정으로 합쳐지고, 서로 다른 메모는 둘 다 남습니다.</p><a className="btn btn-dark" href="/auth/login?next=/me">누니ID로 로그인</a></> : <p>누니ID 연결을 준비하고 있어요. 그동안 쓴 기록은 로그인할 때 그대로 합쳐집니다.</p>}<p className="hint"><Link href="/me/move">기록 내려받기와 가져오기</Link></p></section>
+    <section className="sec-in account"><h2>계정</h2>{user ? <><p>다른 기기에서도 같은 나의 가락을 봅니다. 로그아웃하면 이 기기에 남은 기록은 지워지고 계정에는 남습니다.</p><div className="empty-act"><button type="button" className="btn btn-line" onClick={() => void logout()}>로그아웃</button>{user.isAdmin && <Link className="btn btn-line" href="/admin">관리</Link>}</div></> : loginReady ? <><p>로그인하면 이 기기의 기록이 계정으로 합쳐지고, 서로 다른 메모는 둘 다 남습니다.</p><Link className="btn btn-dark" href="/login?next=/me">로그인</Link></> : <p>로그인을 준비하고 있어요. 그동안 쓴 기록은 로그인할 때 그대로 합쳐집니다.</p>}<p className="hint"><Link href="/me/move">기록 내려받기와 가져오기</Link></p></section>
   </div>;
 }
