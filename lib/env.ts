@@ -1,5 +1,8 @@
 import path from 'node:path';
 const root = process.cwd();
+/** 관리 화면에서 등록한 키. lib/keys.ts가 DB에서 풀어 채운다. 있으면 서버 파일의 값보다 먼저 쓴다. */
+export const stored = new Map<string, string>();
+const v = (name: string) => stored.get(name) || process.env[name] || '';
 export const env = {
   get databaseUrl() { return process.env.DATABASE_URL ?? 'postgres://garak:garak@127.0.0.1:5432/garak'; },
   get siteUrl() { return (process.env.SITE_URL ?? 'http://localhost:3100').replace(/\/$/, ''); },
@@ -17,26 +20,26 @@ export const env = {
   get oidcClientSecret() { return process.env.NUNI_ID_CLIENT_SECRET ?? ''; },
   get adminSubs() { return (process.env.ADMIN_SUBS ?? '').split(',').map(s => s.trim()).filter(Boolean); },
   get adminLinkEnabled() { return process.env.ADMIN_LINK_ENABLED === '1'; },
-  get youtubeApiKey() { return process.env.YOUTUBE_API_KEY ?? ''; },
+  get youtubeApiKey() { return v('YOUTUBE_API_KEY'); },
   get youtubeApiBase() { return process.env.YOUTUBE_API_BASE ?? 'https://www.googleapis.com/youtube/v3'; },
   /** 키 없이 열려 있는 공식 채널 피드와 oEmbed. 새 영상 후보와 재생 가능 여부만 읽는다. */
   get youtubeFeedBase() { return process.env.YOUTUBE_FEED_BASE ?? 'https://www.youtube.com/feeds/videos.xml'; },
   get youtubeOembedBase() { return process.env.YOUTUBE_OEMBED_BASE ?? 'https://www.youtube.com/oembed'; },
   get youtubeTokenUrl() { return process.env.YOUTUBE_TOKEN_URL ?? 'https://oauth2.googleapis.com/token'; },
   get youtubeOAuth() {
-    const { YOUTUBE_OAUTH_CLIENT_ID: id, YOUTUBE_OAUTH_CLIENT_SECRET: secret, YOUTUBE_OAUTH_REFRESH_TOKEN: refresh } = process.env;
+    const id = v('YOUTUBE_OAUTH_CLIENT_ID'), secret = v('YOUTUBE_OAUTH_CLIENT_SECRET'), refresh = process.env.YOUTUBE_OAUTH_REFRESH_TOKEN;
     return id && secret && refresh ? { id, secret, refresh } : null;
   },
   /** 누니 국악 공식 채널. 연결한 구글 계정의 채널이 이 값과 다르면 쓰지 않는다. */
-  get youtubeChannelId() { return process.env.YOUTUBE_CHANNEL_ID ?? ''; },
-  get youtubeOAuthClient() { const { YOUTUBE_OAUTH_CLIENT_ID: id, YOUTUBE_OAUTH_CLIENT_SECRET: secret } = process.env; return id && secret ? { id, secret } : null; },
+  get youtubeChannelId() { return v('YOUTUBE_CHANNEL_ID'); },
+  get youtubeOAuthClient() { const id = v('YOUTUBE_OAUTH_CLIENT_ID'), secret = v('YOUTUBE_OAUTH_CLIENT_SECRET'); return id && secret ? { id, secret } : null; },
   get youtubeAuthUrl() { return process.env.YOUTUBE_AUTH_URL ?? 'https://accounts.google.com/o/oauth2/v2/auth'; },
   get youtubeRevokeUrl() { return process.env.YOUTUBE_REVOKE_URL ?? 'https://oauth2.googleapis.com/revoke'; },
   get youtubePushHub() { return process.env.YOUTUBE_PUSH_HUB ?? 'https://pubsubhubbub.appspot.com/subscribe'; },
   get youtubePushSecret() { return process.env.YOUTUBE_PUSH_SECRET ?? ''; },
   get tokenKey() { return process.env.TOKEN_KEY ?? ''; },
   /** 전국 공연. 공연예술통합전산망 */
-  get kopisApiKey() { return process.env.KOPIS_API_KEY ?? ''; },
+  get kopisApiKey() { return v('KOPIS_API_KEY'); },
   get kopisApiBase() { return process.env.KOPIS_API_BASE ?? 'http://www.kopis.or.kr/openApi/restful'; },
   /** 국립국악원 공연정보. 주소는 활용신청 뒤 받는 안내에 있다. */
   get gugakShowUrl() { return process.env.GUGAK_SHOW_API_URL ?? ''; },

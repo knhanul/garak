@@ -1,6 +1,7 @@
 import { env } from './env.ts';
 import { one, q, tx } from './db.ts';
 import { isVideoId } from './format.ts';
+import { loadKeys } from './keys.ts';
 import { getSecret } from './seal.ts';
 import { settings } from './settings.ts';
 import { spend } from './usage.ts';
@@ -12,7 +13,7 @@ const KO: Record<string, string> = { quotaExceeded: '오늘 쓸 수 있는 YouTu
 export const spent = (e: unknown) => ['quotaExceeded', 'dailyLimitExceeded', 'budget'].includes((e as YouTubeError)?.reason);
 type Json = Record<string, unknown>;
 export async function call<T>(path: string, params: Record<string, string>, o: { token?: string; method?: string; body?: Json } = {}): Promise<T> {
-  const u = new URL(`${env.youtubeApiBase}/${path}`); for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+  await loadKeys(); const u = new URL(`${env.youtubeApiBase}/${path}`); for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
   const h: Record<string, string> = o.token ? { Authorization: `Bearer ${o.token}` } : { 'X-goog-api-key': env.youtubeApiKey }; if (o.body) h['Content-Type'] = 'application/json';
   for (let n = 0; ; n++) {
     if (!await spend(path === 'search' ? 'search' : 'units', o.method ? 50 : 1)) throw new YouTubeError(0, 'budget', KO.budget);
@@ -86,9 +87,9 @@ export function applyOps(before: string[], ops: Op[], ids?: string[]): string[] 
   for (const o of ops) { if (o.op === 'insert') { cur.splice(o.to, 0, { v: o.videoId, id: null }); continue; } const j = cur.findIndex(c => c.id ? c.id === o.itemId : c.v === o.videoId); if (j < 0) continue; const [c] = cur.splice(j, 1); if (o.op === 'move') cur.splice(o.to, 0, c); }
   return cur.map(c => c.v);
 }
-export const canWrite = async () => !!env.youtubeOAuth || (!!env.youtubeOAuthClient && !!(await one(`select 1 from secrets where name='youtube'`)));
+export const canWrite = async () => (await loadKeys(), !!env.youtubeOAuth || (!!env.youtubeOAuthClient && !!(await one(`select 1 from secrets where name='youtube'`))));
 export async function token(): Promise<string> {
-  const c = env.youtubeOAuthClient, refresh = env.youtubeOAuth?.refresh ?? (c ? await getSecret('youtube') : null), o = c && refresh ? { ...c, refresh } : null; if (!o) throw new YouTubeError(0, 'auth', '관리 채널이 연결되지 않았습니다. 관리 > YouTube에서 연결해 주세요');
+  await loadKeys(); const c = env.youtubeOAuthClient, refresh = env.youtubeOAuth?.refresh ?? (c ? await getSecret('youtube') : null), o = c && refresh ? { ...c, refresh } : null; if (!o) throw new YouTubeError(0, 'auth', '관리 채널이 연결되지 않았습니다. 관리 > YouTube에서 연결해 주세요');
   const r = await fetch(env.youtubeTokenUrl, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: o.refresh, client_id: o.id, client_secret: o.secret }), signal: AbortSignal.timeout(10_000), cache: 'no-store' });
   if (!r.ok) throw new YouTubeError(r.status, 'auth', '관리 채널 연결이 만료됐습니다. 다시 연결해 주세요'); return (await r.json() as { access_token: string }).access_token;
 }

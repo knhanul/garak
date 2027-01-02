@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { env } from './env.ts';
+import { loadKeys } from './keys.ts';
 import { one, q } from './db.ts';
 /** 누니ID(OIDC, 인가 코드 + PKCE). 비밀번호는 다루지 않는다. 주소는 발급자의 공개 설정 문서에서만 읽는다. */
 export const SESSION = 'garak_session', FLOW = 'garak_login';
@@ -35,7 +36,7 @@ export async function currentUser(): Promise<User | null> {
   return r && { id: r.id, nickname: r.nickname, isAdmin: r.is_admin };
 }
 export async function endSession() { const t = (await cookies()).get(SESSION)?.value; if (!t) return null; return (await one('delete from sessions where token_hash=$1 returning id_token', [hash(t)]))?.id_token as string | null; }
-export async function requireAdmin(): Promise<User> { const u = await currentUser(); if (!u?.isAdmin) throw new Error('관리 권한이 없습니다'); return u; }
+export async function requireAdmin(): Promise<User> { const u = await currentUser(); if (!u?.isAdmin) throw new Error('관리 권한이 없습니다'); await loadKeys(); return u; }
 export async function redeemAdminLink(token: string): Promise<number | null> {
   if (!env.adminLinkEnabled) return null;
   const r = await one('update admin_links set used_at=now() where token_hash=$1 and used_at is null and expires_at>now() returning token_hash', [hash(token)]); if (!r) return null;

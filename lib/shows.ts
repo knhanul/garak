@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto';
 import { GENRES } from '../config/genres.ts';
 import { one, q } from './db.ts';
 import { env } from './env.ts';
+import { loadKeys } from './keys.ts';
+import { unseal } from './seal.ts';
 import { addDays, kday, kstAt } from './time.ts';
 import { guess } from './video.ts';
 
@@ -35,8 +37,8 @@ const un = (s: string) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace
 /** 이름이 tag 인 묶음을 납작한 객체로 읽는다. 공공 API 응답에 필요한 만큼만 다룬다. */
 export function rows(xml: string, tag: string): Record<string, string>[] { return [...xml.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, 'g'))].map(([, b]) => Object.fromEntries([...b.matchAll(/<([A-Za-z_][\w]*)>([^<]*(?:<!\[CDATA\[[\s\S]*?\]\]>)?[^<]*)<\/\1>/g)].map(m => [m[1], un(m[2])]))); }
 const hide = (s: string, ...keys: string[]) => keys.filter(Boolean).reduce((t, k) => t.replaceAll(k, '***').replaceAll(encodeURIComponent(k), '***'), s);
-async function text(u: URL, ...secret: string[]): Promise<string> {
-  for (let n = 0; ; n++) try { const r = await fetch(u, { signal: AbortSignal.timeout(20_000), cache: 'no-store' }); if (!r.ok) throw Object.assign(new Error(`응답 ${r.status}`), { fatal: r.status < 500 && r.status !== 429 }); return await r.text(); }
+async function text(u: URL, secret: string[], init: RequestInit = {}): Promise<string> {
+  for (let n = 0; ; n++) try { const r = await fetch(u, { signal: AbortSignal.timeout(20_000), cache: 'no-store', ...init }); if (!r.ok) throw Object.assign(new Error(`응답 ${r.status}`), { fatal: r.status < 500 && r.status !== 429 }); return await r.text(); }
   catch (e) { if ((e as { fatal?: boolean }).fatal || n >= 2) throw new Error(hide((e as Error).message, ...secret)); await new Promise(f => setTimeout(f, Number(process.env.API_RETRY_MS ?? 1000) * 2 ** n)); }
 }
 /** 공급처가 한 번에 받아 주는 만큼으로 기간을 나눈다. */
@@ -49,10 +51,13 @@ function sessionsOf(b: Omit<Session, 'externalId' | 'startsAt' | 'timeKnown'>, g
 }
 
 /* ── 공연예술통합전산망. 장르 코드 CCCC 가 한국음악이다. ── */
+const kopisCall = async (key: string, p: string, params: Record<string, string>) => { const u = new URL(`${env.kopisApiBase}/${p}`); u.searchParams.set('service', key); for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v); const x = await text(u, [key]), code = /<returncode>(\d+)<\/returncode>/.exec(x)?.[1]; if (code && code !== '00') throw new Error(`KOPIS 오류 ${code}. ${un(/<errmsg>([\s\S]*?)<\/errmsg>/.exec(x)?.[1] ?? '')}`); if (!/<dbs[\s>/]/.test(x)) throw new Error('KOPIS 응답 모양이 다릅니다'); return rows(x, 'db'); };
+/** 한 줄만 읽어 키가 맞는지 본다. */
+export const tryKopis = async (key: string) => (await kopisCall(key, 'pblprfr', { stdate: compact(kday()), eddate: compact(addDays(kday(), 30)), cpage: '1', rows: '1', shcate: 'CCCC' })).length;
 export const kopis: Provider = {
-  key: 'kopis', source: '공연예술통합전산망(KOPIS)', why: 'KOPIS_API_KEY가 없음', ready: () => !!env.kopisApiKey,
+  key: 'kopis', source: '공연예술통합전산망(KOPIS)', why: '키를 등록하지 않음', ready: () => !!env.kopisApiKey,
   async read(from, to, known) {
-    const call = async (p: string, params: Record<string, string>) => { const u = new URL(`${env.kopisApiBase}/${p}`); u.searchParams.set('service', env.kopisApiKey); for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v); const x = await text(u, env.kopisApiKey), code = /<returncode>(\d+)<\/returncode>/.exec(x)?.[1]; if (code && code !== '00') throw new Error(`KOPIS 오류 ${code}. ${un(/<errmsg>([\s\S]*?)<\/errmsg>/.exec(x)?.[1] ?? '')}`); if (!/<dbs[\s>/]/.test(x)) throw new Error('KOPIS 응답 모양이 다릅니다'); return rows(x, 'db'); };
+    const call = (p: string, params: Record<string, string>) => kopisCall(env.kopisApiKey, p, params);
     const ids = new Set<string>(known), notes: string[] = [];
     for (const [a, b] of windows(from, to)) for (let page = 1; page <= 50; page++) { const r = await call('pblprfr', { stdate: compact(a), eddate: compact(b), cpage: String(page), rows: '100', shcate: 'CCCC' }); for (const x of r) if (x.mt20id) ids.add(x.mt20id); if (r.length < 100) break; }
     const sessions: Session[] = [], confirmed = new Set<string>();
@@ -64,25 +69,62 @@ export const kopis: Provider = {
 };
 export const castOf = (s: string) => [...new Set(s.split(/[,、/·]/).map(x => x.replace(/\s*등\s*$/, '').trim()).filter(x => x.length > 1 && x.length <= 20))].slice(0, 30);
 
-/* ── 국립국악원 공연정보. 활용신청 뒤 받은 주소를 쓰며, 항목 이름은 여러 후보를 함께 본다. ── */
-const pick = (r: Raw, ...ks: string[]) => { const low = new Map(Object.entries(r).map(([k, v]) => [k.toLowerCase().replace(/_/g, ''), v])); for (const k of ks) { const v = low.get(k); if (v !== undefined && v !== null && String(v).trim()) return un(String(v)); } return ''; };
-const find = (j: unknown, depth = 0): Raw[] => { if (depth > 6 || !j) return []; if (Array.isArray(j)) return j.length && typeof j[0] === 'object' ? j as Raw[] : []; if (typeof j !== 'object') return []; for (const v of Object.values(j)) { const r = find(v, depth + 1); if (r.length) return r; } return []; };
+/* ── 국립국악원 공연정보와 문화데이터광장. 기관마다 항목 이름이 달라 여러 후보를 함께 본다. ── */
+const pick = (r: Raw, ...ks: string[]) => { const low = new Map(Object.entries(r).map(([k, v]) => [k.toLowerCase().replace(/_/g, ''), v])); for (const k of ks) { const v = low.get(k); if (v !== undefined && v !== null && typeof v !== 'object' && String(v).trim() && String(v) !== 'null') return un(String(v)); } return ''; };
+const days = (s: string) => [...s.matchAll(/(\d{4})\D{0,2}(\d{2})\D{0,2}(\d{2})/g)].map(m => `${m[1]}-${m[2]}-${m[3]}`).filter(d => !isNaN(Date.parse(d)));
+/** 날짜가 들어 있는 첫 항목. 기관에 따라 기간 항목에 시각만 적혀 있기도 하다. */
+const pickDay = (r: Raw, ...ks: string[]) => { for (const k of ks) { const v = pick(r, k); if (days(v).length) return v; } return ''; };
+const find = (j: unknown, depth = 0): Raw[] => { if (depth > 6 || !j) return []; if (Array.isArray(j)) return j.length && typeof j[0] === 'object' ? j as Raw[] : []; if (typeof j !== 'object') return []; for (const [k, v] of Object.entries(j)) { if (k === 'item' && v && typeof v === 'object' && !Array.isArray(v)) return [v as Raw]; const r = find(v, depth + 1); if (r.length) return r; } return []; };
+/** 공공 API 응답 한 쪽. 키나 주소가 틀리면 까닭을 말로 바꿔 던진다. */
+function page(x: string, name: string): { rows: Raw[]; total: number | null } {
+  const json = /^\s*[[{]/.test(x), at = (k: string) => un((json ? new RegExp(`"${k}"\\s*:\\s*"?([^",}]*)`).exec(x) : new RegExp(`<${k}>([^<]*)`).exec(x))?.[1] ?? ''), code = at('resultCode');
+  if (/SERVICE[_ ]?KEY[_ ]IS|<returnAuthMsg>|API Key is not valid/i.test(x) || code === '30') throw new Error(`${name}: 서비스키를 받아 주지 않았습니다. ${at('returnAuthMsg') || at('resultMsg')}`.trim());
+  let rs: Raw[]; try { rs = json ? find(JSON.parse(x)) : rows(x, /<item>/.test(x) ? 'item' : 'row'); } catch { throw new Error(`${name}: 응답을 읽을 수 없습니다`); }
+  if (!rs.length && code && !/^(INFO-?)?0+$|^0?3$|^200$/.test(code)) throw new Error(`${name}: 오류 ${code}. ${at('resultMsg')}`.trim()); if (!rs.length && !(json ? /"(items?|row|list|body)"/ : /<(items?|row|list|body)[\s>/]/).test(x)) throw new Error(`${name}: 응답 모양이 예상과 다릅니다. 요청 주소와 키를 확인해 주세요`);
+  const n = at('totalCount'); return { rows: rs, total: /^\d+$/.test(n) ? Number(n) : null };
+}
+/** 한 줄을 회차로 편다. 제목이나 날짜를 읽지 못하면 null. */
+function toShow(r: Raw, label: string, from: string): { group: string; sessions: Session[] } | null {
+  const title = pick(r, 'title', 'performancename', 'performancenm', 'prfnm', 'performancetitle', 'subject'), when = pickDay(r, 'performancedate', 'startdate', 'startdt', 'sdate', 'eventstartdate', 'performancestartdate', 'period', 'date', 'eventperiod', 'temporalcoverage', 'temporal'), [a, b] = days(when); if (!title || !a) return null;
+  const z = days(pick(r, 'enddate', 'enddt', 'edate', 'eventenddate', 'performanceenddate'))[0] ?? (b && b >= a ? b : a), g = pick(r, 'performanceid', 'performanceno', 'localid', 'uci', 'id', 'seq', 'idx') || createHash('sha256').update(title + a).digest('hex').slice(0, 16); if (z < from) return { group: g, sessions: [] };
+  const own = /국악원/.test(label), url = pick(r, 'url', 'link', 'detailurl', 'homepage'), spot = pick(r, 'venue', 'place', 'performanceplace', 'hall', 'location', 'eventsite', 'spatialcoverage', 'spatial'), area = regionOf(pick(r, 'region', 'area', 'address')), guide = ['timeguide', 'dtguidance', 'performancetime', 'starttime', 'time', 'eventperiod', 'period'].map(k => pick(r, k)).find(t => /\d\s*[:시]/.test(t)) ?? when, hm = /(\d{1,2})\s*[:시]\s*(\d{2})?/.exec(guide);
+  return { group: g, sessions: sessionsOf({ groupId: g, title, venue: spot || (own ? '국립국악원' : '공연장 확인 필요'), region: area !== '지역 확인 필요' ? area : place(`${spot} ${pick(r, 'organization', 'cntcinsttnm', 'contributor')}`), host: pick(r, 'host', 'organizer', 'organization', 'agency', 'cntcinsttnm', 'contributor', 'affiliation') || (own ? '국립국악원' : '주최는 공식 안내에서 확인'), price: pick(r, 'price', 'charge', 'fee', 'admission') || null, url: /^https?:\/\//.test(url) ? url.replace(/^http:/, 'https:') : own ? 'https://www.gugak.go.kr/' : 'https://www.culture.go.kr/', artists: castOf(pick(r, 'cast', 'performer', 'artist', 'actor', 'person')), status: statusOf(title, pick(r, 'state', 'status')) }, hm && !expandTimes(guide, a, z).length ? `${hm[1]}:${hm[2] ?? '00'}` : guide, a, z, from) };
+}
+/** 안내 화면은 키를 그대로 또는 주소용으로 바꾼 꼴로 준다. 어느 쪽을 넣어도 한 번만 바꿔 보낸다. 키가 붙은 요청은 다른 곳으로 넘겨줘도 따라가지 않는다. */
+async function grab(url: string, key: string, name: string, no: number, more: Record<string, string> = {}) {
+  let raw = key; if (/%[0-9A-F]{2}/i.test(key)) try { raw = decodeURIComponent(key); } catch { /* 그대로 쓴다 */ } const u = new URL(url); for (const [k, v] of Object.entries({ serviceKey: raw, pageNo: String(no), numOfRows: '100', ...more })) if (!u.searchParams.has(k)) u.searchParams.set(k, v);
+  let x: string; try { x = await text(u, [key, raw], { redirect: 'manual', headers: { Accept: 'application/json, application/xml;q=0.9, */*;q=0.5' } }); } catch (e) { const m = (e as Error).message; throw new Error(`${name}: ${/응답 40[13]/.test(m) ? '서비스키를 받아 주지 않았습니다. 키와 요청 주소가 같은 API의 것인지 확인해 주세요. 막 발급받았다면 한두 시간 뒤에 다시 해 주세요' : /응답 404/.test(m) ? '요청 주소를 찾을 수 없습니다' : m}`); } return page(x, name);
+}
+function gather(got: Raw[], label: string, from: string) { const sessions: Session[] = [], confirmed = new Set<string>(), notes: string[] = []; for (const r of got) { const s = toShow(r, label, from); if (!s) { notes.push(`${pick(r, 'title', 'localid', 'id') || '번호 없음'}: 제목이나 날짜를 읽지 못함`); continue; } confirmed.add(s.group); sessions.push(...s.sessions); } return { sessions: [...new Map(sessions.map(s => [s.externalId, s])).values()], confirmed, notes }; }
 export const gugak: Provider = {
   key: 'gugak', source: '국립국악원 공연정보 API', why: 'GUGAK_SHOW_API_URL과 인증키가 없음', ready: () => !!env.gugakShowUrl && !!env.gugakShowKey,
-  async read(from, to) {
-    const key = /%[0-9A-F]{2}/i.test(env.gugakShowKey) ? decodeURIComponent(env.gugakShowKey) : env.gugakShowKey, sessions: Session[] = [], confirmed = new Set<string>(), notes: string[] = [], got: Raw[] = [];
-    for (const [a, b] of windows(from, to)) for (let page = 1; page <= 20; page++) { const u = new URL(env.gugakShowUrl); for (const [k, v] of Object.entries({ serviceKey: key, pageNo: String(page), numOfRows: '100', startDate: compact(a), endDate: compact(b) })) if (!u.searchParams.has(k)) u.searchParams.set(k, v);
-      const x = await text(u, env.gugakShowKey, key), json = /^\s*[[{]/.test(x); if (!json && !/<(items?|row|list)[\s>/]/.test(x) || /<returnAuthMsg>|SERVICE_KEY/.test(x)) throw new Error('국립국악원 공연정보 응답 모양이 예상과 다릅니다. 주소와 키를 확인해 주세요'); const r = json ? find(JSON.parse(x)) : rows(x, /<item>/.test(x) ? 'item' : 'row'); got.push(...r); if (r.length < 100) break; }
-    for (const r of got) { const title = pick(r, 'title', 'performancename', 'performancenm', 'prfnm', 'performancetitle', 'subject'), id = pick(r, 'performanceid', 'performanceno', 'id', 'seq', 'idx'), when = pick(r, 'performancedate', 'startdate', 'startdt', 'sdate', 'eventstartdate', 'performancestartdate', 'date', 'eventperiod'), a = dash(when), z = dash(pick(r, 'enddate', 'enddt', 'edate', 'eventenddate', 'performanceenddate')) || dash(when.slice(10)) || a; if (!title || !a) { notes.push(`${id || '번호 없음'}: 제목이나 날짜를 읽지 못함`); continue; }
-      const g = id || createHash('sha256').update(title + a).digest('hex').slice(0, 16), url = pick(r, 'url', 'link', 'detailurl', 'homepage'); confirmed.add(g); if (z < from) continue;
-      const time = pick(r, 'performancetime', 'starttime', 'time'), guide = pick(r, 'timeguide', 'dtguidance') || time || when, hm = /(\d{1,2})\s*[:시]\s*(\d{2})?/.exec(guide);
-      sessions.push(...sessionsOf({ groupId: g, title, venue: pick(r, 'venue', 'place', 'performanceplace', 'hall', 'location', 'eventsite') || '국립국악원', region: regionOf(pick(r, 'region', 'area', 'address')) === '지역 확인 필요' ? place(pick(r, 'venue', 'place', 'performanceplace', 'hall', 'location', 'organization')) : regionOf(pick(r, 'region', 'area', 'address')), host: pick(r, 'host', 'organizer', 'organization', 'agency') || '국립국악원', price: pick(r, 'price', 'charge', 'fee', 'admission') || null, url: /^https?:\/\//.test(url) ? url.replace(/^http:/, 'https:') : 'https://www.gugak.go.kr/', artists: castOf(pick(r, 'cast', 'performer', 'artist')), status: statusOf(title, pick(r, 'state', 'status')) }, hm ? `${hm[1]}:${hm[2] ?? '00'}` : guide, a, z, from)); }
-    return { sessions, confirmed, notes };
-  },
+  async read(from, to) { const got: Raw[] = []; for (const [a, b] of windows(from, to)) for (let n = 1; n <= 20; n++) { const r = await grab(env.gugakShowUrl, env.gugakShowKey, '국립국악원 공연정보', n, { startDate: compact(a), endDate: compact(b) }); got.push(...r.rows); if (r.rows.length < 100) break; } return gather(got, '국립국악원', from); },
 };
+
+/* ── 문화데이터광장. 관리 > 연결에서 API마다 이름, 서비스키, 요청 주소를 넣는다. ── */
+export interface Culture { id: string; label: string; url: string; key: string }
+/** 안내에 적힌 요청 주소를 정리한다. 붙어 온 키와 쪽 번호는 버리고, 정해 둔 공공 API 주소만 받는다. */
+export function cultureUrl(s: string): string {
+  let u: URL; try { u = new URL(s.trim()); } catch { throw new Error('요청 주소는 https://로 시작하는 전체 주소로 넣어 주세요'); }
+  if (u.origin !== process.env.CULTURE_TEST_ORIGIN) { if (!/^https?:$/.test(u.protocol) || u.port || u.username || !/(^|\.)(kcisa\.kr|culture\.go\.kr|data\.go\.kr)$/.test(u.hostname)) throw new Error('문화데이터광장(api.kcisa.kr)이나 공공데이터포털(apis.data.go.kr)의 주소만 넣을 수 있습니다'); u.protocol = 'https:'; }
+  if (/\.(do|html?)$/.test(u.pathname) || u.pathname === '/') throw new Error('안내 페이지의 주소입니다. 그 페이지에 적힌 ‘요청 주소(URL)’를 넣어 주세요'); for (const k of [...u.searchParams.keys()]) if (/^(servicekey|pageno|numofrows|keyword)$/i.test(k)) u.searchParams.delete(k); u.hash = ''; return u.href;
+}
+/** 국악 기관의 API면 모두 받고, 여러 공연이 섞인 API면 국악으로 읽히는 것만 들인다. */
+async function onlyGugak(label: string, all: Session[]) { if (/국악/.test(label)) return all; const insts = await q('select slug,name,aliases from instruments'); return all.filter(s => { const g = guess(s.title, insts, GENRES); return g.instruments.length || g.genres.length || /국악|판소리|산조|풍물|민요|창극|정악/.test(`${s.title} ${s.venue} ${s.host}`); }); }
+export const culture = (c: Culture): Provider => ({
+  key: `culture-${c.id}`, source: `문화데이터광장 ${c.label}`, why: c.key ? '요청 주소를 넣지 않음' : '서비스키를 다시 넣어야 함', ready: () => !!c.url && !!c.key,
+  async read(from, to) { const got: Raw[] = []; for (let n = 1; n <= 50; n++) { const r = await grab(c.url, c.key, c.label, n); got.push(...r.rows); if (r.rows.length < 100 || (r.total !== null && got.length >= r.total)) break; } const g = gather(got, c.label, from); return { ...g, sessions: (await onlyGugak(c.label, g.sessions)).filter(s => kday(s.startsAt) <= to) }; },
+});
+/** 첫 쪽만 읽어 키와 주소가 맞는지, 제목과 날짜를 알아보는지 확인한다. */
+export async function tryCulture(c: Culture, today = kday()): Promise<{ total: number; upcoming: number; sample: string[]; problem: string | null }> {
+  const r = await grab(c.url, c.key, c.label, 1), g = gather(r.rows, c.label, today), up = await onlyGugak(c.label, g.sessions);
+  return { total: r.total ?? r.rows.length, upcoming: up.length, sample: up.slice(0, 3).map(s => `${kday(s.startsAt)} ${s.title}, ${s.venue}`), problem: r.rows.length && !g.confirmed.size ? `제목이나 날짜 항목을 찾지 못했습니다. 응답의 항목: ${Object.keys(r.rows[0]).slice(0, 20).join(', ')}` : null };
+}
+export async function cultures(): Promise<Culture[]> { return (await q(`select name,sealed,meta from secrets where name like 'culture:%' order by name`)).map(r => { let key = ''; try { key = unseal(r.sealed); } catch { /* 열쇠가 바뀌면 키가 없는 것으로 본다 */ } return { id: r.name.slice(8), label: r.meta.label ?? '공연정보', url: r.meta.url ?? '', key }; }); }
 /** 국립국악원 네 곳. 이름에 지역이 적혀 있을 때만 쓴다. */
 const place = (v: string) => /민속국악원|남원/.test(v) ? '전북' : /남도국악원|진도/.test(v) ? '전남' : /부산국악원|부산/.test(v) ? '부산' : /우면당|예악당|풍류사랑방|국립국악원/.test(v) ? '서울' : '지역 확인 필요';
-export const PROVIDERS = [gugak, kopis];
+/** 지금 쓸 수 있는 공급처 모두. 서버 파일에 적은 국립국악원 주소는 있을 때만 본다. */
+export async function providers(): Promise<Provider[]> { await loadKeys(); return [...(gugak.ready() ? [gugak] : []), ...(await cultures()).map(culture), kopis]; }
 
 export const SPAN = 90;
 /** 한 공급처를 읽어 반영한다. 사람이 고친 일정(locked)은 내용을 바꾸지 않는다. */
@@ -109,6 +151,6 @@ async function twinOf(s: Session, provider: string): Promise<{ id: number; ask: 
 const conflict = (id: number, source: string, status: string) => q(`update performances set change_note=$2,changed_at=now() where id=$1 and status='scheduled'`, [id, `${source}에는 ${status === 'cancelled' ? '취소' : '연기'}로 나옵니다. 공식 안내를 꼭 확인하세요`]);
 export async function syncShows() {
   const r: Record<string, unknown> = {}, bad: string[] = []; let ran = 0;
-  for (const p of PROVIDERS) { if (!p.ready()) { r[p.key] = { skipped: p.why }; continue; } ran++; try { r[p.key] = await syncProvider(p); } catch (e) { bad.push(`${p.source}: ${(e as Error).message}`); } }
+  for (const p of await providers()) { if (!p.ready()) { r[p.key] = { skipped: p.why }; continue; } ran++; try { r[p.key] = await syncProvider(p); } catch (e) { bad.push(`${p.source}: ${(e as Error).message}`); } }
   if (bad.length && bad.length === ran) throw new Error(bad.join(' / ')); return { ...r, ...(bad.length ? { failed: bad } : {}), ...(ran ? {} : { skipped: '공연 API 키가 없어 손으로 넣은 일정만 보여 줍니다' }) };
 }

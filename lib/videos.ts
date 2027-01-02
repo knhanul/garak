@@ -1,6 +1,7 @@
 import { GENRES } from '../config/genres.ts';
 import { one, q } from './db.ts';
 import { env } from './env.ts';
+import { loadKeys } from './keys.ts';
 import { isVideoId } from './format.ts';
 import { guess } from './video.ts';
 import { settings, type Settings } from './settings.ts';
@@ -42,6 +43,7 @@ export async function collectChannel(id: string): Promise<number> {
   } catch (e) { await q('update channels set last_error=$2 where channel_id=$1', [id, (e as Error).message]); throw e; }
 }
 export async function collectAll() {
+  await loadKeys();
   const r = { channels: 0, found: 0, failed: [] as string[], stopped: false };
   for (const c of await q(`select channel_id,title from channels where enabled and role<>'found' order by checked_at nulls first`)) try { r.found += await collectChannel(c.channel_id); r.channels++; } catch (e) { r.failed.push(`${c.title}: ${(e as Error).message}`); if (spent(e)) { r.stopped = true; break; } }
   return r;
@@ -101,7 +103,7 @@ export async function classify() {
 interface Look { ok: string; embed: boolean; title?: string; channel?: string; duration?: number | null; publishedAt?: string | null }
 /** oEmbed는 공개 영상에만 답한다. 401과 403은 퍼가기를 막은 영상, 400과 404는 없어진 영상이다. */
 async function look(ids: string[]): Promise<Map<string, Look>> {
-  const out = new Map<string, Look>();
+  const out = new Map<string, Look>(); await loadKeys();
   if (env.youtubeApiKey) { const { items } = await call<{ items: { id: string; snippet?: { title: string; channelTitle: string; publishedAt: string }; status: { privacyStatus: string; embeddable: boolean }; contentDetails: { duration: string; regionRestriction?: { blocked?: string[]; allowed?: string[] } } }[] }>('videos', { part: 'snippet,status,contentDetails', id: ids.join(','), maxResults: '50' });
     for (const id of ids) { const v = items.find(i => i.id === id), x = v?.contentDetails.regionRestriction; out.set(id, !v ? { ok: 'deleted', embed: false } : { ok: v.status.privacyStatus === 'private' ? 'private' : x?.blocked?.includes('KR') || (x?.allowed && !x.allowed.includes('KR')) ? 'blocked' : 'ok', embed: v.status.embeddable, title: v.snippet?.title, channel: v.snippet?.channelTitle, duration: isoSec(v.contentDetails.duration), publishedAt: v.snippet?.publishedAt }); } return out; }
   for (const id of ids) { const r = await get(`${env.youtubeOembedBase}?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`).catch(() => null); if (!r || r.status === 429 || r.status >= 500) throw new YouTubeError(r?.status ?? 0, 'network', r ? `YouTube 응답 오류 (${r.status})` : 'YouTube에 연결하지 못했습니다');
@@ -123,7 +125,8 @@ export async function resolveRefs(ids: string[], lookUp = true): Promise<Ref[]> 
 }
 /** 확인한 지 오래된 영상부터 다시 본다. 연결이 안 되면 지난 상태를 그대로 두고 이유만 적는다. */
 export async function checkVideos(ids?: string[]) {
-  const rows = ids ?? (await q(`select video_id from videos where state in('published','candidate') and (checked_at is null or availability='unknown' or checked_at<now()-interval '6 days') order by state desc,checked_at nulls first limit 400`)).map(r => r.video_id as string), r = { checked: 0, gone: 0, error: null as string | null };
+  await loadKeys(); // 키를 새로 연결했으면 길이를 모르던 영상도 다시 본다.
+  const rows = ids ?? (await q(`select video_id from videos where state in('published','candidate') and (checked_at is null or availability='unknown' or checked_at<now()-interval '6 days' or ($1 and duration_sec is null)) order by state desc,checked_at nulls first limit 400`, [!!env.youtubeApiKey])).map(r => r.video_id as string), r = { checked: 0, gone: 0, error: null as string | null };
   for (let i = 0; i < rows.length; i += 50) { const part = rows.slice(i, i + 50); let m: Map<string, Look>;
     try { m = await look(part); } catch (e) { r.error = (e as Error).message; await q('update videos set last_error=$2 where video_id=any($1)', [part, r.error]); break; }
     for (const [id, v] of m) { await q(`update videos set availability=case when $2='deleted' and availability='ok' then 'unknown' else $2 end,first_checked=true,embeddable=$3,title=coalesce($4,title),channel_title=coalesce($5,channel_title),duration_sec=coalesce($6,duration_sec),published_at=coalesce($7,published_at),checked_at=now(),last_error=case when $2='deleted' and availability='ok' then '영상이 보이지 않습니다. 다음 점검에서 한 번 더 확인합니다' end where video_id=$1`, [id, v.ok, v.embed, v.title ?? null, v.channel ?? null, v.duration ?? null, v.publishedAt ?? null]); r.checked++; if (v.ok !== 'ok') r.gone++; } }

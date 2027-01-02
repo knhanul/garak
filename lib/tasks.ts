@@ -4,6 +4,7 @@ import { runAuto } from './ai.ts';
 import { one, q } from './db.ts';
 import { proposeAll } from './editions.ts';
 import { env } from './env.ts';
+import { loadKeys } from './keys.ts';
 import { renewPush } from './push.ts';
 import { beat } from './settings.ts';
 import { syncShows } from './shows.ts';
@@ -38,6 +39,7 @@ export const askRun = (name: string, by: string) => q('update tasks set next_at=
 const LEASE = `interval '15 minutes'`;
 /** 때가 된 작업 하나를 잡아 돈다. 두 곳에서 동시에 불러도 하나만 잡는다. 할 일이 없으면 null. */
 export async function runNext(only?: string): Promise<{ name: string; state: 'ok' | 'failed'; stats?: Stats; error?: string } | null> {
+  await loadKeys();
   const id = randomUUID(), t = await one(`update tasks set lease_until=now()+${LEASE},lease_id=$1 where name=(select name from tasks where enabled and next_at<=now() and (lease_until is null or lease_until<now()) and name=any($2) order by next_at limit 1 for update skip locked) returning *`, [id, only ? [only] : Object.keys(TASKS)]); if (!t) return null;
   await q(`update task_runs set state='lost',ended_at=now(),error='실행 중에 멈춰 다시 시작했습니다' where task=$1 and state='running'`, [t.name]); await q(`insert into task_runs(id,task,trigger,state) values($1,$2,$3,'running')`, [id, t.name, t.asked_by ?? '예약']);
   const def = TASKS[t.name], hold = setInterval(() => void q(`update tasks set lease_until=now()+${LEASE} where name=$1 and lease_id=$2`, [t.name, id]).catch(() => {}), 60_000);
