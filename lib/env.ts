@@ -43,7 +43,7 @@ export const env = {
   get kopisApiBase() { return process.env.KOPIS_API_BASE ?? 'http://www.kopis.or.kr/openApi/restful'; },
   /** 국립국악원 공연정보. 주소는 활용신청 뒤 받는 안내에 있다. */
   get gugakShowUrl() { return process.env.GUGAK_SHOW_API_URL ?? ''; },
-  get gugakShowKey() { return process.env.GUGAK_SHOW_API_KEY ?? process.env.GUGAK_API_KEY ?? ''; },
+  get gugakShowKey() { return process.env.GUGAK_SHOW_API_KEY || v('GUGAK_API_KEY'); },
   /** chat/completions 규격을 따르는 공급자. Grok, OpenClaw 등 주소만 바꿔 쓴다. */
   get ai() { const { AI_BASE_URL: base, AI_API_KEY: key, AI_MODEL: model } = process.env; return base && model ? { base: base.replace(/\/$/, ''), key: key ?? '', model } : null; },
   get telegram() { const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHAT_ID: chat } = process.env; return token && chat ? { token, chat, base: process.env.TELEGRAM_API_BASE ?? 'https://api.telegram.org' } : null; },
@@ -52,5 +52,7 @@ export const env = {
   /** 옮겨 갈 새 주소. 값이 있으면 옛 주소에 남은 기록이 있는 이용자에게 옮기는 길을 안내한다. */
   get siteMovedTo() { return (process.env.SITE_MOVED_TO ?? '').replace(/\/$/, ''); },
   get gugakApiBase() { return process.env.GUGAK_API_BASE ?? 'https://apis.data.go.kr/1371034/GugakAudioService'; },
-  get gugakApiKey() { return process.env.GUGAK_API_KEY ?? ''; },
+  /** 목록 조회의 전체 주소. 공개 안내에 기능 이름이 없어, 등록하지 않으면 임시 이름을 쓴다. */
+  get gugakListUrl() { return v('GUGAK_API_LIST_URL') || `${this.gugakApiBase}/${process.env.GUGAK_API_LIST_OP || 'getAudioList'}`; },
+  get gugakApiKey() { return v('GUGAK_API_KEY'); },
 };

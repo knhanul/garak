@@ -12,9 +12,9 @@ import { photo } from '@/components/Photo.tsx';
 import { TEMPLATES } from '@/lib/templates.ts';
 import { applyBatch, makeBatch, readReply, revertBatch } from '@/lib/ai.ts';
 import { applyItems, createOfficial, oneEdition, openOfficial, planRestore, proposeAll, proposeOne, revertEdition, syncEdition } from '@/lib/editions.ts';
-import { checkApiKey, checkChannel, checkClient, checkKopis, dropCulture, saveCulture, type Check } from '@/lib/connect.ts';
+import { checkApiKey, checkChannel, checkClient, checkGugak, checkKopis, dropCulture, saveCulture, type Check } from '@/lib/connect.ts';
 import { env } from '@/lib/env.ts';
-import { KEYS, removeKey, saveKey, type KeyName } from '@/lib/keys.ts';
+import { KEYS, loadKeys, removeKey, saveKey, type KeyName } from '@/lib/keys.ts';
 import { dropSecret, getSecret } from '@/lib/seal.ts';
 import { setSetting, type Settings } from '@/lib/settings.ts';
 import { normKey } from '@/lib/shows.ts';
@@ -202,6 +202,7 @@ export async function saveYouTubeKey(_: Result, f: FormData) { return act('key-s
 export async function saveChannelId(_: Result, f: FormData) { return act('key-save', 'YOUTUBE_CHANNEL_ID', '/admin/keys', async by => { const k = raw(f, 'key').replace(/^https:\/\/(www\.)?youtube\.com\/channel\//, '').replace(/[/?].*$/, ''), c = await checkChannel(k); await saveKey('YOUTUBE_CHANNEL_ID', k, by); return told(c, '공식 채널로 정했습니다'); }); }
 export async function saveClient(_: Result, f: FormData) { return act('key-save', 'YOUTUBE_OAUTH_CLIENT', '/admin/keys', async by => { const id = raw(f, 'id'), secret = raw(f, 'secret'); if (!id || !secret) throw new Error('클라이언트 ID와 보안 비밀을 함께 넣어 주세요'); const c = await checkClient(id, secret); await saveKey('YOUTUBE_OAUTH_CLIENT_ID', id, by); await saveKey('YOUTUBE_OAUTH_CLIENT_SECRET', secret, by); return told(c, '이제 공식 채널을 연결할 수 있습니다'); }); }
 export async function saveKopis(_: Result, f: FormData) { return act('key-save', 'KOPIS_API_KEY', '/admin/keys', async by => { const k = raw(f, 'key'); if (k.length < 8) throw new Error('서비스키를 넣어 주세요'); const c = await checkKopis(k); await saveKey('KOPIS_API_KEY', k, by); await askRun('shows', by); return told(c, '곧 전국 공연을 모읍니다'); }); }
+export async function saveGugak(_: Result, f: FormData) { return act('key-save', 'GUGAK_API_KEY', '/admin/keys', async by => { await loadKeys(true); const typed = raw(f, 'key'), k = typed || env.gugakApiKey, u = s(f, 'url', 500); if (k.length < 8) throw new Error('서비스키를 넣어 주세요'); const { check, url } = await checkGugak(k, u); if (typed) await saveKey('GUGAK_API_KEY', typed, by); if (url) await saveKey('GUGAK_API_LIST_URL', url, by); await askRun('music', by); return told(check, '곧 바뀐 음원이 있는지 확인합니다. 새 음원은 이용조건을 확인하기 전에는 공개하지 않습니다'); }); }
 export async function dropKeys(names: string[]) { return act('key-delete', names.join(','), '/admin/keys', async () => { for (const n of names) if ((KEYS as readonly string[]).includes(n)) await removeKey(n as KeyName); return '지웠습니다'; }); }
 export async function saveCultureKey(id: string | null, _: Result, f: FormData) { let problems: string[] = []; const r = await act('culture-save', id ?? '새 연결', '/admin/keys', async by => { const x = await saveCulture(id, { label: s(f, 'label', 40), key: raw(f, 'key'), url: s(f, 'url', 500) }, by); problems = x.problems; await askRun('shows', by); return x.message; }); return r && { ...r, problems: problems.length ? problems : undefined }; }
 export async function dropCultureKey(id: string) { return act('culture-delete', id, '/admin/keys', async () => { await dropCulture(id); return '지웠습니다. 이미 모은 공연은 남아 있습니다'; }); }

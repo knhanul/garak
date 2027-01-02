@@ -79,7 +79,8 @@ Docker에서는 `env/web.env`, `env/worker.env`와 셋이 함께 읽는 `env/sit
 | `NUNI_ID_CLIENT_ID`, `NUNI_ID_CLIENT_SECRET` | 웹 | 누니ID에 등록한 클라이언트. 돌아올 주소는 `https://garak.nuni.co.kr/auth/callback` |
 | `ADMIN_SUBS` | 웹 | 관리자로 둘 누니ID의 `sub`, 쉼표로 나눔 |
 | `ADMIN_LINK_ENABLED` | 웹 | 1회용 관리 주소를 받을지. 누니ID를 연결하면 0 |
-| `GUGAK_API_KEY` | 작업자 | 공공데이터포털 [국악 음원 데이터 조회](https://www.data.go.kr/data/15179480/openapi.do) 활용신청 키 |
+| `GUGAK_API_KEY` | 작업자, 실행기 | 공공데이터포털 [국악 음원 데이터 조회](https://www.data.go.kr/data/15179480/openapi.do) 활용신청 키. 관리 > 연결에서 등록하면 이 값보다 먼저 쓴다 |
+| `GUGAK_API_LIST_URL` | 작업자, 실행기 | 명세서에 적힌 목록 조회의 전체 주소. 관리 > 연결에서 키와 함께 등록한다 |
 | `GUGAK_API_LIST_OP` | 작업자 | 목록 조회 기능의 경로 이름. 공개 안내에 경로가 없어 `getAudioList`를 임시로 쓴다. 활용신청 뒤 명세서의 값으로 바꾼다 |
 | `YOUTUBE_API_KEY` | 둘 다 | YouTube Data API v3. 목록과 영상 상태 읽기 |
 | `YOUTUBE_FEED_BASE`, `YOUTUBE_OEMBED_BASE` | 시험 | 모의 서버로 바꿀 때만. 운영에는 두지 않는다 |
@@ -131,6 +132,7 @@ deploy/restore.sh <덤프> <비어 있는 DB 주소>
 
 | 상황 | 이용자에게 보이는 것 | 할 일 |
 |---|---|---|
+| 문화데이터광장에 연결하지 못함 | KOPIS와 손으로 넣은 일정은 그대로 | 2027-01-02 운영 서버에서 `api.kcisa.kr`의 80과 443이 모두 시간 초과였다. 한국 통신망에서 열리는지 먼저 확인한다. 거기서 열리면 이 서버의 IP가 막힌 것이라 키를 바꿔도 풀리지 않는다 |
 | NAS 끊김 | 캐시에 있는 소리, 글, YouTube는 그대로. 없는 소리는 ‘다시 듣기’ | WireGuard와 마운트 확인. `/api/health`의 `nas` |
 | 권리 회수 요청 | 회수 즉시 검색, 직접 주소, 글, 비교에서 사라짐 | 관리 > 음원 > 회수하기. NAS 원본은 따로 판단해 지운다 |
 | YouTube 목록이 비공개로 바뀜 | 마지막 정보를 보이다 30일 뒤 곡 정보만 지움 | 관리 > 재생목록에서 내리거나 바꾼다 |

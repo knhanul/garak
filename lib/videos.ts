@@ -17,10 +17,13 @@ export function readFeed(xml: string): Found[] {
 }
 const get = (u: string) => fetch(u, { signal: AbortSignal.timeout(15_000), cache: 'no-store' });
 /** 채널의 새 영상. 키가 있으면 마지막으로 빠짐없이 읽은 자리까지 거슬러 읽는다. 처음에는 최근 100편까지만 본다. */
+const nothing = async (id: string) => { const c = (await call<{ items?: { statistics?: { videoCount?: string } }[] }>('channels', { part: 'statistics', id })).items?.[0]; return c?.statistics?.videoCount === '0'; };
 async function latest(c: { channel_id: string; uploads_id: string | null; synced_id: string | null; synced_pub: Date | null }): Promise<{ found: Found[]; whole: boolean }> {
   if (env.youtubeApiKey) {
     const first = !c.synced_id && !c.synced_pub, at = c.synced_pub?.getTime() ?? 0, pub = (i: Item) => i.contentDetails?.videoPublishedAt ?? null;
-    const r = await newUploads(c.uploads_id ?? `UU${c.channel_id.slice(2)}`, i => i.snippet.resourceId.videoId === c.synced_id || (!!at && !!pub(i) && new Date(pub(i)!).getTime() < at - DAY), first ? 2 : 20);
+    const r = await newUploads(c.uploads_id ?? `UU${c.channel_id.slice(2)}`, i => i.snippet.resourceId.videoId === c.synced_id || (!!at && !!pub(i) && new Date(pub(i)!).getTime() < at - DAY), first ? 2 : 20)
+      // 올린 영상이 한 편도 없으면 YouTube는 업로드 목록이 없다고 답한다. 채널이 살아 있고 영상이 0편일 때만 빈 목록으로 본다.
+      .catch(async e => { if (first && (e as YouTubeError).reason === 'playlistNotFound' && await nothing(c.channel_id)) return { items: [] as Item[], reached: true }; throw e; });
     return { whole: first || r.reached, found: r.items.map(i => ({ id: i.snippet.resourceId.videoId, title: i.snippet.title, channel: i.snippet.videoOwnerChannelTitle ?? '', publishedAt: pub(i), short: false })).filter(v => !/^(Private|Deleted) video$/.test(v.title)) };
   }
   // 공개 피드는 멀쩡한 채널에도 가끔 503을 준다. 잠깐씩 쉬며 세 번 더 읽는다.

@@ -1,15 +1,16 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { checkApiKey, checkChannel, checkClient, checkKopis, cultureStates, dropCulture, saveCulture } from '../../lib/connect.ts';
+import { checkApiKey, checkChannel, checkClient, checkGugak, checkKopis, cultureStates, dropCulture, saveCulture } from '../../lib/connect.ts';
 import { one, pool, q } from '../../lib/db.ts';
 import { env, stored } from '../../lib/env.ts';
 import { keyStates, loadKeys, removeKey, saveKey } from '../../lib/keys.ts';
+import { gugakListUrl } from '../../lib/gugak.ts';
 import { cultureUrl, syncShows } from '../../lib/shows.ts';
 import { addDays, kday } from '../../lib/time.ts';
-import { checkVideos } from '../../lib/videos.ts';
+import { checkVideos, collectChannel } from '../../lib/videos.ts';
 import { startMock } from '../mock/server.ts';
 import { resetDb } from '../helpers/fixture.ts';
 let mock: Awaited<ReturnType<typeof startMock>>; const KEY = 'culture+key/1234==', CH = `UC${'k'.repeat(22)}`, day = (n: number) => addDays(kday(), n);
-beforeAll(async () => { await resetDb(); mock = await startMock(); const m = mock.url; for (const k of ['YOUTUBE_API_KEY', 'YOUTUBE_CHANNEL_ID', 'YOUTUBE_OAUTH_CLIENT_ID', 'YOUTUBE_OAUTH_CLIENT_SECRET', 'KOPIS_API_KEY', 'GUGAK_SHOW_API_URL', 'GUGAK_SHOW_API_KEY', 'GUGAK_API_KEY']) delete process.env[k]; Object.assign(process.env, { TOKEN_KEY: 'k'.repeat(40), YOUTUBE_API_BASE: `${m}/youtube/v3`, YOUTUBE_TOKEN_URL: `${m}/token`, KOPIS_API_BASE: `${m}/kopis`, CULTURE_TEST_ORIGIN: m, API_RETRY_MS: '1' }); });
+beforeAll(async () => { await resetDb(); mock = await startMock(); const m = mock.url; for (const k of ['YOUTUBE_API_KEY', 'YOUTUBE_CHANNEL_ID', 'YOUTUBE_OAUTH_CLIENT_ID', 'YOUTUBE_OAUTH_CLIENT_SECRET', 'KOPIS_API_KEY', 'GUGAK_SHOW_API_URL', 'GUGAK_SHOW_API_KEY', 'GUGAK_API_KEY']) delete process.env[k]; Object.assign(process.env, { TOKEN_KEY: 'k'.repeat(40), YOUTUBE_API_BASE: `${m}/youtube/v3`, YOUTUBE_TOKEN_URL: `${m}/token`, KOPIS_API_BASE: `${m}/kopis`, GUGAK_API_BASE: `${m}/gugak`, CULTURE_TEST_ORIGIN: m, API_RETRY_MS: '1' }); });
 afterAll(async () => { stored.clear(); await mock.close(); await pool.end(); });
 describe('키 등록', () => {
   it('잠가서 저장하고, 서버 파일보다 먼저 쓰며, 지우면 서버 값으로 돌아간다', async () => {
@@ -23,6 +24,17 @@ describe('키 등록', () => {
     await expect(checkKopis('nope-nope')).rejects.toThrow('KOPIS 오류'); expect(await checkKopis('kopis-key')).toHaveProperty('ok'); mock.state.kopis.fail = true; expect(await checkKopis('kopis-key')).toHaveProperty('later'); mock.state.kopis.fail = false; });
   it('API 키를 새로 넣으면 길이를 모르던 영상부터 채운다', async () => { const id = 'lengthless1'; mock.state.yt.channels[CH].uploads = [{ v: id, title: '해금 산조', at: '2026-12-01T00:00:00Z', sec: 300 }]; await q(`insert into videos(video_id,title,state,availability,source,checked_at) values($1,'해금 산조','candidate','ok','시험',now())`, [id]); await checkVideos(); expect((await one('select duration_sec d from videos where video_id=$1', [id]))!.d).toBe(300); });
 });
+describe('국립국악원 음원 API', () => {
+  it('이 API의 목록 조회 주소만 받고 붙어 온 키는 버린다', () => { const b = env.gugakApiBase; expect(gugakListUrl(`${b}/getList?serviceKey=x&pageNo=1`)).toBe(`${b}/getList`); expect(() => gugakListUrl(b)).toThrow('기능 이름'); for (const u of ['https://example.com/gugak/a', `${b}x/a`, 'abc', `${b}/../other`]) expect(() => gugakListUrl(u)).toThrow(); });
+  it('키가 틀리거나 주소가 틀리면 까닭을 말하고, 맞으면 건수를 알린다', async () => {
+    await expect(checkGugak('wrong-key-1', '')).rejects.toThrow('받아 주지'); await expect(checkGugak('test+key/=', `${env.gugakApiBase}/wrong`)).rejects.toThrow('요청 주소를 찾을 수'); mock.state.gugak.rows = [{ audioNo: 'AUD-9998-000001', title: '가' }]; expect(await checkGugak('test%2Bkey%2F%3D', '')).toMatchObject({ check: { ok: '국립국악원 음원 목록 1건을 확인했습니다' } });
+    mock.state.gugak.rows = [{ no: 1, name: '가' }]; expect((await checkGugak('test+key/=', '')).check).toMatchObject({ later: expect.stringContaining('no, name') }); mock.state.gugak.failures = 9; expect((await checkGugak('test+key/=', '')).check).toHaveProperty('later'); mock.state.gugak.failures = 0; mock.state.gugak.rows = []; });
+  it('등록한 키와 주소를 바로 쓴다', async () => { await saveKey('GUGAK_API_KEY', 'test+key/=', '시험'); await saveKey('GUGAK_API_LIST_URL', `${env.gugakApiBase}/getList`, '시험'); expect(env.gugakApiKey).toBe('test+key/='); expect(env.gugakListUrl).toMatch(/getList$/); await removeKey('GUGAK_API_KEY'); await removeKey('GUGAK_API_LIST_URL'); expect(env.gugakListUrl).toMatch(/getAudioList$/); });
+});
+describe('영상이 없는 채널', () => {
+  it('영상이 0편이면 오류로 남기지 않고, 없는 채널은 그대로 오류다', async () => { await saveKey('YOUTUBE_API_KEY', 'test-key-1', '시험'); const E = `UC${'e'.repeat(22)}`, X = `UC${'x'.repeat(22)}`; mock.state.yt.channels[E] = { title: '빈 채널', uploads: [] }; await q(`insert into channels(channel_id,title,url) values($1,'빈 채널','https://www.youtube.com/a'),($2,'없는 채널','https://www.youtube.com/b')`, [E, X]);
+    expect(await collectChannel(E)).toBe(0); expect((await one('select last_error e,ok_at from channels where channel_id=$1', [E]))).toMatchObject({ e: null, ok_at: expect.any(Date) }); await expect(collectChannel(X)).rejects.toThrow('비공개입니다'); mock.state.yt.channels[E].uploads = [{ v: 'firstvideo1', title: '해금 산조', at: '2026-12-01T00:00:00Z' }]; expect(await collectChannel(E)).toBe(1); });
+});
 describe('문화데이터광장', () => {
   it('정해 둔 주소만 받고, 붙어 온 키는 버린다', () => { expect(cultureUrl('http://api.kcisa.kr/openapi/ABC/request?serviceKey=secret&numOfRows=10&pageNo=1')).toBe('https://api.kcisa.kr/openapi/ABC/request'); for (const u of ['https://example.com/a', 'http://127.0.0.1/a', 'https://kcisa.kr.evil.com/a', 'https://api.kcisa.kr:8443/a', 'file:///etc/passwd', 'api.kcisa.kr/a', 'https://a@api.kcisa.kr/x']) expect(() => cultureUrl(u)).toThrow(); expect(() => cultureUrl('https://www.culture.go.kr/data/openapi/openapiView.do?id=1')).toThrow('안내 페이지'); });
   it('키만 먼저 보관하고, 주소를 넣으면 공연을 읽어 보여 주고 모은다', async () => {
@@ -32,6 +44,9 @@ describe('문화데이터광장', () => {
     const b = await saveCulture(c.id, { label: c.label, key: '', url: `${mock.url}/culture/request` }, '시험'); expect(b.message).toContain('자료 124건'); expect(mock.state.culture.calls.at(-1)).toBe(KEY); await expect(saveCulture(null, { label: '또', key: KEY, url: `${mock.url}/culture/request` }, '시험')).rejects.toThrow('이미 등록');
     await syncShows(); const rows = await q(`select title,venue,region,free,time_known,to_char(starts_at at time zone 'Asia/Seoul','YYYY-MM-DD HH24:MI') at,source,url from performances where provider=$1 order by starts_at`, [`culture-${c.id}`]); expect(rows).toHaveLength(2); expect(rows[0]).toMatchObject({ title: '토요명품', venue: '우면당', region: '서울', free: true, time_known: true, at: `${day(3)} 15:00`, source: '문화데이터광장 국립국악원 공연정보', url: 'https://www.gugak.go.kr/x' }); expect(rows[1]).toMatchObject({ title: '겨울 산조', time_known: false }); expect((await cultureStates())[0].total).toBe(2); });
   it('이름을 바꿔도 일정이 겹치지 않고, 상대가 쉬거나 연결을 지워도 일정은 남는다', async () => { const [c] = await cultureStates(), n = async () => Number((await one(`select count(*) n from performances where provider like 'culture-%' and status='scheduled'`))!.n); mock.state.culture.fail = true; expect((await saveCulture(c.id, { label: '국악원 공연', key: '', url: c.url }, '시험')).message).toContain('답하지 않아'); await expect(syncShows()).rejects.toThrow('국악원 공연'); expect(await n()).toBe(2); mock.state.culture.fail = false; await syncShows(); expect(await n()).toBe(2); await dropCulture(c.id); await syncShows(); expect(await n()).toBe(2); expect(await cultureStates()).toEqual([]); });
+  it('접속이 막히면 키 탓이 아니라고 말하고, 이름을 두 번 적지 않는다', async () => {
+    const real = globalThis.fetch; globalThis.fetch = (async (u: URL, o: RequestInit) => { if (String(u).includes('/culture/')) throw Object.assign(new TypeError('fetch failed'), { cause: { code: 'UND_ERR_CONNECT_TIMEOUT' } }); return real(u, o); }) as typeof fetch;
+    try { const a = await saveCulture(null, { label: '국립국악원 공연정보', key: KEY, url: `${mock.url}/culture/request` }, '시험'); expect(a.message).toContain('저장했습니다'); const e = await syncShows().catch(x => x as Error) as Error; expect(e.message).toBe('문화데이터광장 국립국악원 공연정보: 이 서버에서 상대 서버에 연결하지 못했습니다. 키나 주소가 아니라 접속이 막힌 것입니다'); } finally { globalThis.fetch = real; for (const c of await cultureStates()) await dropCulture(c.id); } });
   it('여러 공연이 섞인 API에서는 국악만 들이고, 모르는 모양이면 항목 이름을 알려 준다', async () => {
     mock.state.culture.items = [{ TITLE: '뮤지컬 겨울', PERIOD: day(4), LOCAL_ID: 'm1' }, { TITLE: '판소리 다섯 바탕', PERIOD: day(4), LOCAL_ID: 'm2' }]; const r = await saveCulture(null, { label: '전국 공연', key: KEY, url: `${mock.url}/culture/request` }, '시험'); expect(r.problems).toHaveLength(1); expect(r.problems[0]).toContain('판소리');
     const id = (await cultureStates())[0].id; mock.state.culture.items = [{ NAME: 'a', WHEN: 'b' }]; const x = await saveCulture(id, { label: '전국 공연', key: '', url: `${mock.url}/culture/request` }, '시험'); expect(x.problems[0]).toContain('NAME, WHEN'); });
