@@ -37,9 +37,11 @@ const un = (s: string) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace
 /** 이름이 tag 인 묶음을 납작한 객체로 읽는다. 공공 API 응답에 필요한 만큼만 다룬다. */
 export function rows(xml: string, tag: string): Record<string, string>[] { return [...xml.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, 'g'))].map(([, b]) => Object.fromEntries([...b.matchAll(/<([A-Za-z_][\w]*)>([^<]*(?:<!\[CDATA\[[\s\S]*?\]\]>)?[^<]*)<\/\1>/g)].map(m => [m[1], un(m[2])]))); }
 const hide = (s: string, ...keys: string[]) => keys.filter(Boolean).reduce((t, k) => t.replaceAll(k, '***').replaceAll(encodeURIComponent(k), '***'), s);
+/** ‘fetch failed’만으로는 까닭을 알 수 없어, 연결이 끊긴 자리의 이름을 함께 남긴다. */
+const reach = (e: Error) => { const c = e.cause as { code?: string; message?: string } | undefined; return /CONNECT_TIMEOUT|ETIMEDOUT|EHOSTUNREACH|ENETUNREACH/.test(c?.code ?? '') ? '이 서버에서 상대 서버에 연결하지 못했습니다. 키나 주소가 아니라 접속이 막힌 것입니다' : e.name === 'TimeoutError' ? '상대 서버가 제때 답하지 않았습니다' : e.message === 'fetch failed' ? `상대 서버에 연결하지 못했습니다 (${c?.code ?? c?.message ?? '까닭 모름'})` : e.message; };
 async function text(u: URL, secret: string[], init: RequestInit = {}): Promise<string> {
   for (let n = 0; ; n++) try { const r = await fetch(u, { signal: AbortSignal.timeout(20_000), cache: 'no-store', ...init }); if (!r.ok) throw Object.assign(new Error(`응답 ${r.status}`), { fatal: r.status < 500 && r.status !== 429 }); return await r.text(); }
-  catch (e) { if ((e as { fatal?: boolean }).fatal || n >= 2) throw new Error(hide((e as Error).message, ...secret)); await new Promise(f => setTimeout(f, Number(process.env.API_RETRY_MS ?? 1000) * 2 ** n)); }
+  catch (e) { if ((e as { fatal?: boolean }).fatal || n >= 2) throw new Error(hide(reach(e as Error), ...secret)); await new Promise(f => setTimeout(f, Number(process.env.API_RETRY_MS ?? 1000) * 2 ** n)); }
 }
 /** 공급처가 한 번에 받아 주는 만큼으로 기간을 나눈다. */
 export function windows(from: string, to: string, days = 31): [string, string][] { const out: [string, string][] = []; for (let a = from; a <= to; a = addDays(a, days)) { const b = addDays(a, days - 1); out.push([a, b < to ? b : to]); } return out; }
@@ -151,6 +153,6 @@ async function twinOf(s: Session, provider: string): Promise<{ id: number; ask: 
 const conflict = (id: number, source: string, status: string) => q(`update performances set change_note=$2,changed_at=now() where id=$1 and status='scheduled'`, [id, `${source}에는 ${status === 'cancelled' ? '취소' : '연기'}로 나옵니다. 공식 안내를 꼭 확인하세요`]);
 export async function syncShows() {
   const r: Record<string, unknown> = {}, bad: string[] = []; let ran = 0;
-  for (const p of await providers()) { if (!p.ready()) { r[p.key] = { skipped: p.why }; continue; } ran++; try { r[p.key] = await syncProvider(p); } catch (e) { bad.push(`${p.source}: ${(e as Error).message}`); } }
+  for (const p of await providers()) { if (!p.ready()) { r[p.key] = { skipped: p.why }; continue; } ran++; try { r[p.key] = await syncProvider(p); } catch (e) { { const m = (e as Error).message, at = m.indexOf(': '); bad.push(at > 0 && p.source.endsWith(m.slice(0, at)) ? `${p.source}${m.slice(at)}` : `${p.source}: ${m}`); }; } }
   if (bad.length && bad.length === ran) throw new Error(bad.join(' / ')); return { ...r, ...(bad.length ? { failed: bad } : {}), ...(ran ? {} : { skipped: '공연 API 키가 없어 손으로 넣은 일정만 보여 줍니다' }) };
 }

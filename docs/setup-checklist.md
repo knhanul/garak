@@ -16,7 +16,8 @@
 | 8 | 믿는 채널을 고르고 자동 게시 켜기 | 관리 > 영상, 관리 > 자동화 | | 새 영상이 후보로만 쌓여 직접 공개해야 함 |
 | 9 | 채널 이름, 소개, 링크 바꾸기 | YouTube 스튜디오 | | |
 | 10 | `gugak.nuni.co.kr` DNS와 Caddy | 도메인 관리, 서버. [순서](operations.md) | `SITE_URL`, `SITE_ALIASES`, `SITE_MOVED_TO` | 옛 주소로 계속 이용 |
-| 선택 | 국립국악원 음원 API, AI 공급자, Telegram 봇 | | `GUGAK_API_KEY`, `AI_*`, `TELEGRAM_*` | 공개 파일, 기본 규칙, 관리 화면으로 대신 |
+| 선택 | 국립국악원 음원 API 키와 목록 조회 요청 주소 | [공공데이터포털](https://www.data.go.kr/data/15179480/openapi.do) 활용신청 | 관리 > 연결 | 공개 파일로 대신 |
+| 선택 | AI 공급자, Telegram 봇 | | `AI_*`, `TELEGRAM_*` | 기본 규칙, 관리 화면으로 대신 |
 
 ## 평소 저절로 되는 일
 

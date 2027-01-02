@@ -2,7 +2,7 @@ import { q } from './db.ts';
 import { stored } from './env.ts';
 import { dropSecret, putSecret, unseal } from './seal.ts';
 /** 관리 화면에서 등록하는 키. 값은 TOKEN_KEY로 잠가 DB에 두고, 화면과 기록에는 끝 네 글자만 남긴다. */
-export const KEYS = ['YOUTUBE_API_KEY', 'YOUTUBE_CHANNEL_ID', 'YOUTUBE_OAUTH_CLIENT_ID', 'YOUTUBE_OAUTH_CLIENT_SECRET', 'KOPIS_API_KEY'] as const;
+export const KEYS = ['YOUTUBE_API_KEY', 'YOUTUBE_CHANNEL_ID', 'YOUTUBE_OAUTH_CLIENT_ID', 'YOUTUBE_OAUTH_CLIENT_SECRET', 'KOPIS_API_KEY', 'GUGAK_API_KEY', 'GUGAK_API_LIST_URL'] as const;
 export type KeyName = typeof KEYS[number];
 /** 저장돼 있지만 열쇠가 바뀌어 열 수 없는 것. 다시 넣어야 한다. */
 export const unread = new Set<string>();

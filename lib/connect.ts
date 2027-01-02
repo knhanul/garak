@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { one, q } from './db.ts';
 import { env } from './env.ts';
+import { gugakList, gugakListUrl, gugakRows } from './gugak.ts';
 import { loadKeys, tail } from './keys.ts';
 import { putSecret } from './seal.ts';
 import { cultures, cultureUrl, tryCulture, tryKopis, type Culture } from './shows.ts';
@@ -27,8 +28,13 @@ export async function checkClient(id: string, secret: string): Promise<Check> {
   const r = await fetch(env.youtubeTokenUrl, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'authorization_code', code: 'check', client_id: id, client_secret: secret, redirect_uri: `${env.siteUrl}/auth/youtube/callback` }), signal: AbortSignal.timeout(10_000), cache: 'no-store' }).catch(() => null); if (!r || r.status >= 500) return { later: '지금은 Google이 답하지 않아 확인하지 못했습니다' };
   const t = await r.text(); if (/invalid_client|unauthorized_client/.test(t)) throw new Error('Google이 클라이언트 ID나 보안 비밀을 받아 주지 않았습니다. 두 값을 다시 복사해 주세요'); if (/redirect_uri_mismatch/.test(t)) throw new Error(`Google Cloud의 ‘승인된 리디렉션 URI’에 ${env.siteUrl}/auth/youtube/callback 을 먼저 더해 주세요`); return { ok: 'Google에서 클라이언트를 확인했습니다' };
 }
-const down = (e: unknown) => /응답 (5\d\d|429)|fetch failed|timeout|aborted/i.test((e as Error).message);
+const down = (e: unknown) => /응답 (5\d\d|429)|연결하지 못했습니다|제때 답하지|fetch failed|timeout|aborted/i.test((e as Error).message);
 export async function checkKopis(key: string): Promise<Check> { try { const n = await tryKopis(key); return { ok: n ? 'KOPIS에서 국악 공연을 읽었습니다' : 'KOPIS에서 키를 확인했습니다' }; } catch (e) { if (down(e)) return { later: '지금은 KOPIS가 답하지 않아 키를 확인하지 못했습니다' }; throw e; } }
+
+/** 음원 목록을 한 줄만 읽어 본다. 주소를 비우면 지금 쓰는 주소로 확인한다. */
+export async function checkGugak(key: string, url: string): Promise<{ check: Check; url: string }> {
+  const to = url ? gugakListUrl(url) : ''; try { const b = await gugakList({ numOfRows: '1', pageNo: '1' }, { key, url: to, tries: 2 }), row = gugakRows(b)[0], total = Number(b.totalCount) || 0; if (row && !row.audioNo) return { url: to, check: { later: `연결은 됐지만 음원 번호를 찾지 못했습니다. 응답의 항목: ${Object.keys(row).slice(0, 20).join(', ')}` } }; return { url: to, check: { ok: total ? `국립국악원 음원 목록 ${total.toLocaleString()}건을 확인했습니다` : '국립국악원에서 키를 확인했습니다' } }; } catch (e) { if (down(e)) return { url: to, check: { later: `공공데이터포털이 답하지 않아 키를 확인하지 못했습니다${to ? '' : '. 계속 그러면 명세서에 적힌 목록 조회 요청 주소도 함께 넣어 주세요'}` } }; throw e; }
+}
 
 /* ── 문화데이터광장. API마다 키와 주소가 한 벌이다. ── */
 export interface CultureState { id: string; label: string; url: string; tail: string; by: string | null; at: Date; broken: boolean; total: number | null; found: Date | null }
